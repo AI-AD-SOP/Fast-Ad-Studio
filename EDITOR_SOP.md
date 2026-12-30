@@ -5,7 +5,7 @@ To make ads you only need the guides: set up your computer once ([Windows](GUIDE
 
 ## Rules
 1. **Keys stay private.** Everybody uses their own key and types it in themselves. Never put one in the chat, a screenshot or GitHub, and never send
-   your project folder to anyone: your key is inside it. Somebody needs the project? The team lead has the clean ZIP. Did a key get out? Delete it on
+   your project folder to anyone: your key is inside it. Somebody needs the project? Send them the [project page](https://github.com/AI-AD-SOP/Fast-Ad-Studio). Did a key get out? Delete it on
    revana.si at once and make a new one.
 2. **Finish the script first.** If a line must change later, get a new final script.
 3. **Health claims:** use only the approved script. Never ask for visuals that promise a medical result. The claims in approved EverWell
@@ -62,7 +62,7 @@ Each guide ends with a help table. Also:
 **Your copy never changes by itself.** To get the newest version:
 
 1. Finish the ad you are working on first.
-2. Ask the team lead for the newest ZIP and unzip it into a **new** folder, for example `Fast-Ad-Studio-2`. Never unzip it over the old folder.
+2. Download the ZIP again from the [project page](https://github.com/AI-AD-SOP/Fast-Ad-Studio) (green **Code** button) and unzip it into a **new** folder, for example `Fast-Ad-Studio-2`. Never unzip it over the old folder.
 3. Do Guide 1 again in the new folder, from Step 3, including your key.
 4. Ask Claude to bring over your own lessons and your style from the old folder's `memory` folder.
 5. Keep the old folder. Your earlier ads live there.

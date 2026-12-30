@@ -29,9 +29,9 @@ Those two guides are all you need. The other files and folders are for Claude.
 <details>
 <summary>For whoever maintains the system</summary>
 
-**Editors can't change this project.** Keep it private and don't add editors as collaborators: on a personal GitHub account a collaborator can change
-files. Send them the ZIP instead (green **Code** button, then **Download ZIP**). Each editor works in their own copy, which can't upload anything.
-After an ad, ask Claude to upload the new lessons, then send the team the new ZIP when you want them to have it.
+**This project is public: everybody can read and copy it, and only the owner can change it.** Don't add editors as collaborators: on a personal GitHub
+account a collaborator can change files. Editors download the ZIP and work in their own copy. Strangers can suggest changes (a "pull request"); never accept one
+you didn't ask for. After an ad, ask Claude to upload the new lessons, then tell the team when they should download the new version.
 
 | Where | What |
 |---|---|

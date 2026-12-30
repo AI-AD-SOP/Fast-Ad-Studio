@@ -19,9 +19,9 @@ Do the steps in order, and check **You should see** before you go on.
 
 **You should see:** the Claude app, signed in to the company's team.
 
-## Step 2. Get the project
-1. Ask the team lead for the newest **Fast-Ad-Studio ZIP** file. You don't need a GitHub account.
-2. Download the file to your computer.
+## Step 2. Download the project
+1. Open the [project page](https://github.com/AI-AD-SOP/Fast-Ad-Studio) and click the green **Code** button. You don't need a GitHub account.
+2. Click **Download ZIP**.
 3. Right-click the downloaded file and choose **Extract All**.
 4. Put the folder somewhere simple, such as `C:\Fast-Ad-Studio`. **Not** in OneDrive or Google Drive.
 
