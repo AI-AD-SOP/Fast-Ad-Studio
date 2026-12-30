@@ -1,0 +1,7 @@
+#!/bin/sh
+# Stops keys and personal information before they leave this computer.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+for p in .venv/Scripts/python.exe .venv/bin/python; do [ -x "$p" ] && exec "$p" tools/guard.py push; done
+for p in python3 python; do "$p" -c "" 2>/dev/null && exec "$p" tools/guard.py push; done
+echo "Python is missing, so the privacy check can't run. Nothing was saved or uploaded." >&2
+exit 1

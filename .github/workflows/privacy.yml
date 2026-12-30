@@ -1,0 +1,17 @@
+# After every upload: looks for keys and personal information in every file and every old version, then runs the tests.
+name: Privacy check and tests
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 tools/guard.py all
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg python3-numpy fonts-dejavu
+      - run: PYTHONPATH=tools python3 -m unittest discover -s tests -v

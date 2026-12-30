@@ -1,0 +1,45 @@
+# Fast Ad Studio
+
+A fast way of making EverWell ads for the whole team, running right inside Claude. You bring the final script and a reference video.
+You approve the characters and their voices once. Then Claude makes all the clips at the same time, checks and fixes them, puts the ad
+together, and shows you the finished video.
+
+## Start here
+1. **Set up your computer (once):** [Windows](GUIDE_1_SET_UP_WINDOWS.md) or [Mac](GUIDE_1_SET_UP_MAC.md) (M1 or newer)
+2. **[Make an ad](GUIDE_2_MAKE_AN_AD.md)** (every time)
+
+Those two guides are all you need. The other files and folders are for Claude.
+
+## What you need
+- Your seat on the company's **Claude Team plan** (the team lead sends the invite; you don't pay for it)
+- A **Revana account** with credits, and its API key
+
+## Good to know
+- **You stop only twice:** to approve the faces and voices, and to watch the finished ad.
+- **Every character's voice is chosen before any clip is made.** The studio refuses to make clips until then.
+- **Give Claude feedback, especially on your first few videos.** It is the most important part:
+  [how to do it](GUIDE_2_MAKE_AN_AD.md#teach-claude-your-style).
+- **EverWell work only.** The [team rules](EDITOR_SOP.md#rules) are short.
+- **Keep your key private.** Never put it in the chat, a screenshot or GitHub.
+- **Rules, costs, and how to get a newer version:** [EDITOR_SOP.md](EDITOR_SOP.md)
+
+<details>
+<summary>For whoever maintains the system</summary>
+
+| Where | What |
+|---|---|
+| `CLAUDE.md` | The rules and the steps Claude follows in every chat |
+| `memory/lessons.md` | Lessons from past ads |
+| `knowledge/` | Product photo, pronunciation, voices, honest-advertising rules |
+| `config/settings.json` | Spending limit per ad, video model, caption font |
+| `config/example-ad.json` | What a plan looks like |
+| `tools/fast/` | The software. `tools/fast/revana.py` is the only file that uses the internet |
+| `tools/guard.py` | The privacy check: no keys and no personal information on GitHub |
+| `tests/` | `python -m unittest discover -s tests` (no internet, no credits) |
+| `ads/`, `models/`, `.env`, `private-words.txt` | Private to each computer; never uploaded |
+
+**Before you upload a change:** run `tools/setup.py` once in your copy. It turns on the privacy check, which runs by itself before every
+save and every upload, and it saves under the neutral name "Fast Ad Studio". Put names that must never appear online in `private-words.txt`, one per
+line; that file stays on your computer. GitHub runs the check again after each upload.
+
+</details>

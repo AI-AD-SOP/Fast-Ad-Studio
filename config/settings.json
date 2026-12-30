@@ -1,0 +1,10 @@
+{
+ "_comment": "Safe to change. limit_usd_per_ad: the studio stops before an ad costs more than this. Claude changes it only when the person says so.",
+ "limit_usd_per_ad": 75,
+ "at_once": 12,
+ "video": {"model": "seedance-2.5", "resolution": "480p", "aspect_ratio": "9:16"},
+ "picture": {"model": "nano-banana-pro", "resolution": "2K"},
+ "speech": {"model": "elevenlabs-v4"},
+ "same_voice_score": 0.4,
+ "caption_font": {"windows": "Segoe UI", "mac": "Helvetica Neue"}
+}

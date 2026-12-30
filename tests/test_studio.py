@@ -1,0 +1,332 @@
+"""Everything that protects money, the script and the voices. No internet, no credits: python -m unittest discover -s tests"""
+import copy
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fake import FakeRevana, ff  # noqa: E402
+from fast import ROOT, Stop, check, cli, finish, fix, jobs, listen, make, media, plan, read, revana, say, write  # noqa: E402
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        for p in (mock.patch.object(plan, "ADS", self.tmp), mock.patch("builtins.print")):
+            p.start()
+            self.addCleanup(p.stop)
+        d = self.tmp / "demo"
+        d.mkdir()
+        self.plan = read(ROOT / "config" / "example-ad.json")
+        write(d / "ad.json", self.plan)
+        (d / "script.txt").write_text("ANNA: You’re home early.\nDAN: We need to talk.\n\nANNA: That was a year ago. Look at us now.", encoding="utf-8")
+        self.api = FakeRevana()
+
+    def ad(self, change=None):
+        if change:
+            p = copy.deepcopy(self.plan)
+            change(p)
+            write(self.tmp / "demo" / "ad.json", p)
+        return plan.Ad("demo")
+
+    def cast(self, ad=None):
+        ad = ad or self.ad()
+        make.voices(ad, self.api)
+        make.choose_voice(ad, "ANNA", "Bella")
+        make.choose_voice(ad, "DAN", "Brian")
+        make.pictures(ad, self.api)
+        make.lock_cast(ad)
+        return ad
+
+    def errors(self, change):
+        return " | ".join(plan.problems(self.ad(change))[0])
+
+
+class Plan(Case):
+    def test_example_is_good(self):
+        self.assertEqual(plan.problems(self.ad())[0], [])
+
+    def test_script_is_protected(self):
+        self.assertIn("word for word", self.errors(lambda p: p["script"][1].update(text="We have to talk.")))
+        self.assertIn("never said", self.errors(lambda p: p["clips"][0]["shots"][1].update(say=[])))
+        self.assertIn("wrong order", self.errors(lambda p: p["clips"].reverse()))
+        self.assertIn("out of order", self.errors(lambda p: p["script"].reverse()))
+
+    def test_things_seen_twice_need_a_picture(self):
+        def twice(p):
+            for c in p["clips"]:
+                c["things"].append("red mug")
+        self.assertIn("red mug", self.errors(twice))
+
+    def test_other_mistakes(self):
+        def fast(p):
+            p["clips"][0]["shots"][1]["say"] = [["L2", "low"], ["L3", "warm"]]
+            p["clips"] = [{**p["clips"][0], "seconds": 4, "people": ["ANNA", "DAN", "ANNA LATER"]}]
+        self.assertIn("too fast", self.errors(fast))
+        self.assertIn("from 4 to 30", self.errors(lambda p: p["clips"][0].update(seconds=31)))
+        self.assertIn("not in the clip's people", self.errors(lambda p: p["clips"][0].update(people=["ANNA"])))
+        self.assertIn("no place picture", self.errors(lambda p: p["clips"][0].update(views=[])))
+
+    def test_file_outside_the_project_is_refused(self):
+        with self.assertRaises(Stop):
+            plan.find(self.ad(), "../../../../somewhere.png")
+
+    def test_prompt_numbers_match_the_files(self):
+        ad = self.cast()
+        c = ad.clip("01")
+        text, (pics, voices) = plan.prompt(ad, c), plan.references(ad, c)
+        self.assertEqual([p.stem.split("-v")[0] for p in pics], ["person_anna", "person_dan", "place_kitchen-night_stove-side",
+                                                                 "place_kitchen-night_door-side", "thing_reading-glasses"])
+        self.assertEqual(voices, ["ANNA", "DAN"])
+        for piece in ("Image 1 is ANNA", "Image 5 is the reading glasses", "Audio 2 is DAN'S VOICE", 'ANNA (warm): "You\'re home early."',
+                      "exactly 3 shots", "never the plain studio backdrop"):
+            self.assertIn(piece, text)
+        self.assertIn('ANNA (warm, sure): "That was', plan.prompt(ad, ad.clip("02")))      # the older look keeps ANNA's voice
+
+
+class Words(unittest.TestCase):
+    def test_spoken(self):
+        self.assertEqual(say.spoken("1,200 mg for $49.99"), "one thousand two hundred milligrams for forty-nine dollars and ninety-nine cents")
+        self.assertEqual(say.spoken("It was 128/84 in 2019."), "It was one twenty-eight over eighty-four in twenty nineteen.")
+        self.assertIn("ess-alley-sis-teen", say.spoken("S-allylcysteine"))
+
+    def test_differences_are_found(self):
+        heard = [[0, .3, "We", .9], [.3, .5, "need", .9], [.5, .6, "a", .9], [.6, .9, "talk.", .9]]
+        d, t = listen.compare([("L2", "We need to talk.")], heard)
+        self.assertEqual((d[0]["script"], d[0]["heard"], t["L2"]), ("to", "a", (0, .9)))
+        self.assertEqual(listen.compare([("a", "90 days")], [[0, 1, "ninety", 1], [1, 2, "days", 1]])[0], [])
+
+
+class VoicesFirst(Case):
+    def test_no_clip_without_a_locked_voice(self):
+        ad = self.ad()
+        make.pictures(ad, self.api)
+        n = len(self.api.creates)
+        with self.assertRaisesRegex(Stop, "ANNA has no chosen voice"):
+            make.clips(ad, self.api)
+        make.voices(ad, self.api)
+        make.choose_voice(ad, "ANNA", "Bella")
+        with self.assertRaisesRegex(Stop, "DAN has no chosen voice"):
+            make.clips(ad, self.api)
+        make.choose_voice(ad, "DAN", "Jeff")
+        with self.assertRaisesRegex(Stop, "not approved"):
+            make.clips(ad, self.api)
+        self.assertFalse([b for _, b in self.api.creates[n:] if b["model"] == "seedance-2.5"])
+
+    def test_a_changed_voice_file_or_choice_needs_a_new_yes(self):
+        ad = self.cast()
+        make.choose_voice(ad, "DAN", "Jeff")
+        with mock.patch.object(plan, "sha", lambda p, real=plan.sha: real(p)):
+            f = ad.dir / ad.state["voices"]["DAN"]["file"]
+            f.write_bytes(f.read_bytes() + b"x")
+        with self.assertRaisesRegex(Stop, "voice file changed"):
+            make.clips(ad, self.api)
+        ad.state["voices"]["DAN"]["sha"] = plan.sha(f)
+        with self.assertRaisesRegex(Stop, "not approved"):
+            make.clips(ad, self.api)
+
+    def test_every_clip_gets_the_locked_voices(self):
+        ad = self.cast()
+        make.clips(ad, self.api)
+        sent = [b["input"] for _, b in self.api.creates if b["model"] == "seedance-2.5"]
+        self.assertEqual(sorted(len(i["audio_urls"]) for i in sent), [1, 2])
+        self.assertTrue(any("ANNA" not in p and p.endswith("anna-LOCKED.wav") for p, _ in self.api.uploads))
+        self.assertLess(media.probe(ad.dir / "voices" / "anna-LOCKED.wav")["seconds"], 15.01)
+
+    def test_a_wrong_voice_is_flagged(self):
+        ad = self.cast()
+        found = [{"clip": "01", "version": 1, "lines": {"L1": [0, 2], "L2": [2, 4]}, "look_at": []}]
+        ad.state["clips"]["01"] = {"versions": {"1": {"file": "x.mp4", "sha": ""}}, "current": 1}
+        with mock.patch.object(listen, "voices_ready", lambda: True), \
+             mock.patch.object(listen, "who_speaks", lambda v, p: [{"ANNA": .8, "DAN": .3}, {"ANNA": .6, "DAN": .4}]):
+            check.voices(ad, found)
+        self.assertEqual(len(found[0]["look_at"]), 1)
+        self.assertIn("L2 sounds more like ANNA", found[0]["look_at"][0])
+
+
+class Money(Case):
+    def test_all_clips_at_once_and_nothing_twice(self):
+        ad = self.cast()
+        make.clips(ad, self.api)
+        n = len(self.api.creates)
+        make.clips(ad, self.api)
+        make.pictures(ad, self.api)
+        self.assertEqual(len(self.api.creates), n)
+        self.assertAlmostEqual(ad.spent(), sum(self.api.price(b) for _, b in self.api.creates), 2)
+
+    def test_limit_and_balance_stop_before_sending(self):
+        ad = self.cast()
+        n = len(self.api.creates)
+        with mock.patch.object(jobs, "settings", lambda: {**read(ROOT / "config" / "settings.json"), "limit_usd_per_ad": 1}):
+            with self.assertRaisesRegex(Stop, "over its"):
+                make.clips(ad, self.api)
+        self.api.money = 0.5
+        with self.assertRaisesRegex(Stop, "account has"):
+            make.clips(ad, self.api)
+        self.assertEqual(len(self.api.creates), n)
+
+    def test_a_lost_connection_never_pays_twice(self):
+        ad = self.cast()
+        self.api.lose_answer = 1
+        with self.assertRaisesRegex(Stop, "1 ready, 1 not"):
+            make.clips(ad, self.api)
+        ad = self.ad()                                       # a new chat, everything read from disk
+        with self.assertRaisesRegex(Stop, "resume"):
+            make.clips(ad, self.api)
+        made = len(self.api.jobs)
+        make.resume(ad, self.api)
+        self.assertEqual(len(self.api.jobs), made)
+        self.assertEqual(sorted(ad.state["clips"]), ["01", "02"])
+
+    def test_a_crash_after_the_download_loses_nothing(self):
+        ad = self.cast()
+        with mock.patch.object(make, "placed", side_effect=OSError("disk")), self.assertRaises(Stop):
+            make.clips(ad, self.api)
+        made, ad = len(self.api.jobs), self.ad()
+        self.assertEqual(ad.state["clips"], {})
+        make.resume(ad, self.api)
+        self.assertEqual((len(self.api.jobs), sorted(ad.state["clips"])), (made, ["01", "02"]))
+
+    def test_a_failed_clip_costs_nothing_and_the_others_are_kept(self):
+        ad = self.cast()
+        self.api.fail = {"calm and proud"}
+        with self.assertRaisesRegex(Stop, "1 ready, 1 not"):
+            make.clips(ad, self.api)
+        self.assertEqual(list(ad.state["clips"]), ["01"])
+        self.api.fail = set()
+        make.clips(ad, self.api)
+        self.assertEqual(sorted(ad.state["clips"]), ["01", "02"])
+
+    def test_price_check_sends_nothing(self):
+        ad = self.cast()
+        n = len(self.api.creates)
+        make.clips(ad, self.api, dry=True)
+        self.assertEqual((len(self.api.creates), ad.state["clips"]), (n, {}))
+
+
+class Net(unittest.TestCase):
+    def test_key_only_goes_to_revana(self):
+        self.assertTrue(revana.trusted("https://api.revana.si/v1/x") and revana.trusted("https://a.r2.cloudflarestorage.com/x"))
+        for bad in ("http://api.revana.si/x", "https://api.revana.si.evil.com/x", "https://evil.com/api.revana.si", "https://xr2.cloudflarestorage.com"):
+            self.assertFalse(revana.trusted(bad), bad)
+
+    def test_retry_uses_the_same_request_and_errors_hide_the_key(self):
+        r, seen = revana.Revana("SECRETKEY123", sleep=lambda s: None), []
+        answers = [OSError("x"), (503, b"{}", {"Retry-After": "1"}), (200, b'{"id": "g"}', {})]
+
+        def once(*a):
+            seen.append(a)
+            x = answers.pop(0)
+            if isinstance(x, Exception):
+                raise x
+            return x
+        with mock.patch.object(r, "_once", once):
+            self.assertEqual(r.create({"a": 1}, "k1"), "g")
+        self.assertEqual({(a[3], json.dumps(a[2])) for a in seen}, {("k1", '{"a": 1}')})
+        with mock.patch.object(r, "_once", lambda *a: (401, b'{"error":{"message":"bad SECRETKEY123","code":"x"}}', {})):
+            with self.assertRaises(Stop) as e:
+                r.balance()
+        self.assertNotIn("SECRETKEY123", str(e.exception))
+        with self.assertRaises(Stop):
+            r.call("POST", "/v1/generations", {})
+
+
+class Finishing(Case):
+    def heard(self, lines):
+        return lambda *a, **k: lines
+
+    def ready(self):
+        ad = self.cast()
+        make.clips(ad, self.api)
+        with mock.patch.object(listen, "words", self.heard([])), mock.patch.object(listen, "voices_ready", lambda: False):
+            check.clips(ad)
+        return ad
+
+    def test_only_checked_clips_are_assembled(self):
+        ad = self.ready()
+        with self.assertRaisesRegex(Stop, "Not checked and passed yet: 01, 02"):
+            finish.assemble(ad)
+        with self.assertRaises(Stop):
+            check.mark_passed(ad, "01", "ok")
+        for c in ("01", "02"):
+            check.mark_passed(ad, c, "faces, hands, glasses, room, words and voices all fine")
+        out = finish.assemble(ad)
+        want = sum(media.probe(ad.clip_file(c))["seconds"] for c in ("01", "02"))
+        self.assertAlmostEqual(media.probe(out)["seconds"], want, delta=0.15)
+        fix.trim(ad, "01", 0, 5)
+        with self.assertRaisesRegex(Stop, "passed yet: 01"):
+            finish.assemble(ad)
+
+    def test_fixes_change_only_their_part(self):
+        ad = self.ready()
+        with mock.patch.object(listen, "words", self.heard([[0.5, 2.0, "talk.", .9]])):
+            fix.new_shot(ad, "01", 2, "slower", 3.0, 6.0, self.api)
+        shot = ad.state["jobs"][list(ad.state["jobs"])[-1]]["body"]["input"]
+        self.assertIn("one single continuous shot", shot["prompt"])
+        self.assertEqual(len(shot["audio_urls"]), 1)                    # only Dan speaks in that shot
+        self.assertEqual(ad.state["clips"]["01"]["current"], 2)
+        before = media.probe(ad.clip_file("01"))["seconds"]
+        fix.edit(ad, "01", 1.0, 2.0, "make the mug red", ["reading glasses"], self.api)
+        body = ad.state["jobs"][list(ad.state["jobs"])[-1]]["body"]
+        self.assertEqual((body["task"], len(body["input"]["image_urls"])), ("video_edit", 1))
+        self.assertAlmostEqual(media.probe(ad.clip_file("01"))["seconds"], before, delta=0.1)
+        wav = ad.dir / "new.wav"
+        ff("-f", "lavfi", "-i", "sine=f=900:d=1", wav)
+        fix.sound(ad, "01", wav, 1.0, 2.0)
+        self.assertAlmostEqual(media.probe(ad.clip_file("01"))["seconds"], before, delta=0.1)
+        self.assertEqual(ad.state["clips"]["01"]["current"], 4)
+        fix.back(ad, "01", 1)
+        self.assertEqual(ad.clip_file("01").name, "01-v1.mp4")
+        with self.assertRaises(Stop):
+            fix.back(ad, "01", 9)
+
+    def test_captions_use_the_script_words(self):
+        ad = self.ready()
+        src = finish.final_file(ad)
+        src.parent.mkdir()
+        shutil.copyfile(ad.clip_file("01"), src)
+        said = "You're home early We need to walk That was a year Look at us now".split()
+        with mock.patch.object(listen, "words", self.heard([[i * .4, i * .4 + .3, w, .9] for i, w in enumerate(said)])), \
+             mock.patch.object(jobs, "settings", lambda: read(ROOT / "config" / "settings.json")):
+            out, guessed = finish.captions(ad)
+        text = (src.parent / "captions.ass").read_text(encoding="utf-8")
+        self.assertIn("We need to talk.", text)
+        self.assertNotIn("walk", text)
+        self.assertEqual(len(guessed), 1)
+        self.assertIn("ago.", guessed[0])
+        self.assertTrue(out.is_file())
+
+    def test_cleaning_keeps_what_matters(self):
+        ad = self.ready()
+        fix.trim(ad, "01", 0, 5)
+        mine = ad.dir / "my notes.txt"
+        mine.write_text("x", encoding="utf-8")
+        with self.assertRaisesRegex(Stop, "comes last"):
+            finish.clean(ad, really=True)
+        final = finish.final_file(ad)
+        final.parent.mkdir()
+        shutil.copyfile(ad.clip_file("01"), final)
+        listed, _ = finish.clean(ad)
+        self.assertTrue((ad.dir / "clips/01-v1.mp4").is_file())
+        finish.clean(ad, really=True)
+        self.assertFalse(any(f.exists() for f in listed))
+        for f in ("ad.json", "script.txt", "state.json", "my notes.txt", "clips/01-v2.mp4", "clips/02-v1.mp4", "voices/anna-LOCKED.wav", "final/demo.mp4"):
+            self.assertTrue((ad.dir / f).is_file(), f)
+        self.assertEqual(plan.not_ready(self.ad()), [])
+
+
+class Commands(Case):
+    def test_new_and_status(self):
+        self.assertEqual([cli.main(a) for a in (["new", "green-dress"], ["status", "green-dress"], ["new", "Green Dress"], ["new", "../x"],
+                                                ["status", "nothing"])], [0, 0, 1, 1, 1])
+        self.assertIn("no ad called nothing", str(print.call_args))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,27 @@
+# Everything about an ad stays on this computer: scripts, pictures, voices, footage, costs.
+/ads/*
+!/ads/README.md
+/models/
+/.venv/
+/private-words.txt
+# Keys
+.env
+.env.*
+*.key
+*.pem
+secrets/
+.claude/settings.local.json
+# Media (the product photo in knowledge/product is the only picture in the project)
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.m4a
+*.jpg
+*.jpeg
+*.png
+# Leftovers
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

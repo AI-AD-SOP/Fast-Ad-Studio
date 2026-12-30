@@ -1,0 +1,69 @@
+{
+ "_comment": "What a finished ads/<name>/ad.json looks like. Claude writes it; `studio status` checks it for free.",
+ "style": "Photoreal live-action drama, natural skin, soft warm practical light, shallow depth of field.",
+ "rules": "",
+ "captions": {"size": 78, "from_bottom": 365, "box": true, "max_letters": 32, "capitals": false, "colour": "FFFFFF"},
+ "people": {
+  "ANNA": {
+   "about": "Anna, 48, oatmeal cardigan over a cream top, small gold studs.",
+   "picture": "a 48-year-old woman, slim, light freckles, straight shoulder-length chestnut hair, brown eyes, faint lines around the eyes, oatmeal cardigan over a cream top, dark jeans, small gold studs",
+   "voice_options": ["Bella", "Tiffany", "Allison"]
+  },
+  "ANNA LATER": {
+   "voice_of": "ANNA",
+   "about": "Anna one year later, rested, blue linen shirt.",
+   "like": "ANNA",
+   "picture": "the same woman one year later, rested face, hair tied back, blue linen shirt, white trousers"
+  },
+  "DAN": {
+   "about": "Dan, 51, plaid flannel over a navy polo.",
+   "picture": "a 51-year-old man, broad build, messy grey hair, short stubble, plaid flannel open over a navy polo, dark jeans",
+   "voice_options": ["Brian", "Jeff"]
+  }
+ },
+ "places": {
+  "kitchen night": {"views": {
+   "stove side": {
+    "about": "the kitchen behind Anna, evening: grey cabinets, mosaic tiles, stove and hood.",
+    "picture": "A family kitchen in the evening, warm ceiling light. Grey shaker cabinets with long bar handles, grey mosaic tiles, a black stove under a steel hood. In front, the edge of an island with a light beige stone top."
+   },
+   "door side": {
+    "like": "kitchen night/stove side",
+    "about": "the kitchen behind Dan, evening: beige wall, dark open hall doorway, white glass lamp.",
+    "picture": "The opposite side of the same kitchen, seen from the island: a plain warm beige wall, an open doorway with a white frame to a dark hall, one white glass pendant lamp."
+   }
+  }}
+ },
+ "things": {
+  "reading glasses": {"about": "slim tortoiseshell reading glasses.", "picture": "slim rectangular tortoiseshell reading glasses, folded"},
+  "product bag": {"about": "the EverWell Black pouch, exactly as in the picture, label facing the camera.", "file": "knowledge/product/everwell_black_bag_front.webp"}
+ },
+ "script": [
+  {"id": "L1", "who": "ANNA", "text": "You're home early."},
+  {"id": "L2", "who": "DAN", "text": "We need to talk."},
+  {"id": "L3", "who": "ANNA LATER", "text": "That was a year ago. Look at us now."}
+ ],
+ "clips": [
+  {
+   "id": "01", "seconds": 10,
+   "people": ["ANNA", "DAN"],
+   "views": ["kitchen night/stove side", "kitchen night/door side"],
+   "things": ["reading glasses"],
+   "setup": "Evening. Anna is SEATED on a stool at frame-left, the stove side behind her. Dan is STANDING at the far end of the island at frame-right, the door side behind him. They never change sides. The reading glasses lie folded by Anna's right hand the whole time.",
+   "sound": "quiet kitchen, soft refrigerator hum.",
+   "shots": [
+    {"see": "Medium close-up of Anna at the island; she looks up toward frame-right with a glad smile.", "say": [["L1", "warm"]]},
+    {"see": "Close-up of Dan, jaw set. He looks toward frame-left.", "say": [["L2", "low, serious"]]},
+    {"see": "Tight close-up of Anna; the smile fades. Nobody speaks.", "say": []}
+   ]
+  },
+  {
+   "id": "02", "seconds": 8,
+   "people": ["ANNA LATER"],
+   "views": ["kitchen night/stove side"],
+   "things": ["product bag"],
+   "setup": "Anna is STANDING behind the island, facing the camera. The pouch stands on the island in front of her, label to the camera.",
+   "shots": [{"see": "Medium shot of Anna, calm and proud, one hand resting beside the pouch.", "say": [["L3", "warm, sure"]]}]
+  }
+ ]
+}

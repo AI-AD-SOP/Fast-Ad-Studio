@@ -1,0 +1,68 @@
+# Editor SOP: rules, costs and help
+
+To make ads you only need the guides: set up your computer once ([Windows](GUIDE_1_SET_UP_WINDOWS.md) or
+[Mac](GUIDE_1_SET_UP_MAC.md)), then [make an ad](GUIDE_2_MAKE_AN_AD.md). This page is for looking things up.
+
+## Rules
+1. **Keys stay private.** Never put one in the chat, a screenshot or GitHub.
+2. **Finish the script first.** If a line must change later, get a new final script.
+3. **Health claims:** use only the approved script. Never ask for visuals that promise a medical result. Is a claim new, or does it look wrong?
+   Ask the team lead first.
+4. **Faces and voices first.** Pick one voice per character and approve the faces before any clip is made.
+5. **One ad per chat, one chat at a time.** It also saves your Claude usage.
+6. **EverWell work only.** Don't use the team's Claude for personal projects or other clients.
+7. **Don't share your Claude login** with anyone.
+8. **All video is made through Revana,** with this studio's own commands.
+
+## Cost
+Prices from December 2026, paid from your Revana credits:
+
+| What | About |
+|---|---|
+| Video, 480p | $0.09 per second, so $16 for a 3-minute ad without fixes |
+| A picture of a person, room or object | $0.04 |
+| A voice to choose from | $0.04 |
+| Making one shot again | $0.40 to $0.70 |
+| 1080p version | $0.015 per second, so $3 for a 3-minute ad |
+
+Checking, voice repairs, putting the ad together and captions are free. Claude shows the cost before each paid step, then continues. It
+stops when an ad would go over its limit of **$75**. You can change that: *"The spending limit is $100 per ad."*
+
+## Your files are private
+Scripts, faces, voices and videos stay in the `ads` folder on your computer. They are not uploaded to GitHub. Making a clip sends its pictures,
+voice samples and lines to Revana. Your key is in a file called `.env` on your computer; don't open, copy or send it.
+
+## Getting a newer version
+**Your copy never changes by itself.** To get the newest version:
+
+1. Finish the ad you are working on first.
+2. Download the ZIP from GitHub again and unzip it into a **new** folder, for example `Fast-Ad-Studio-2`. Never unzip it over the old folder.
+3. Do Guide 1 again in the new folder, from Step 3, including your key.
+4. Ask Claude to bring over your own lessons from the old folder's `memory/lessons.md`.
+5. Keep the old folder. Your earlier ads live there.
+
+Don't upload changes to GitHub. If one would help everyone, tell the team lead.
+
+---
+
+## Setup checklist for Claude
+For Claude, when an editor asks to set up a computer. Installing the items below is authorized; nothing else is. Skip what is already there.
+Never read or write `.env`; the editor saves the key themselves (Guide 1, Step 5).
+
+**Windows**
+1. `winget install --id Python.Python.3.12 --exact --scope user`, `winget install --id Git.Git --exact`,
+   `winget install --id Gyan.FFmpeg --exact`. If a new command is not found, ask the editor to restart the Claude app.
+2. In the background: `py -3.12 tools/setup.py`
+
+**Mac** (Apple chip)
+1. Homebrew must be there: `/opt/homebrew/bin/brew`. If not, the editor does the Homebrew part of Guide 1, Step 4 themselves, because it
+   needs their password.
+2. `brew install python@3.12 git ffmpeg-full`, then `brew unlink ffmpeg` (an error is fine) and `brew link --force --overwrite ffmpeg-full`. The
+   regular FFmpeg on Homebrew can't write captions.
+3. In the background: `/opt/homebrew/bin/python3.12 tools/setup.py`
+
+**Both**
+1. Run `studio ready` (Windows `.\studio.cmd ready`, Mac `bash studio.sh ready`). It lists what is ready and what is missing, and costs nothing.
+   The key is missing until the editor has done Step 5.
+2. If the folder was cloned with git, run `git remote remove origin`, so nothing can be uploaded from an editor's computer.
+3. Report in plain language what is ready and what the editor still has to do.

@@ -1,0 +1,365 @@
+{
+ "_comment": "How to say hard words. 'prompt' is what the video model is told to say; captions keep the real spelling. 'only_if_wrong' words are respelled only after a wrong take: change that to 'always' then.",
+ "voice_directives": [
+  "American accent, no British accent, for every voice (unless the plan gives a character a different accent).",
+  "Finish every word of every line clearly; never cut off the last word; leave a short natural breath after the final line."
+ ],
+ "terms": [
+  {
+   "term": "S-allyl cysteine",
+   "aliases": [
+    "S-Allylcysteine",
+    "S-allylcysteine",
+    "S allyl cysteine"
+   ],
+   "say_it_like": "ess AL-il SIS-teen",
+   "prompt": "ess-alley-sis-teen",
+   "backup": "ess-AL-il-SIS-teen",
+   "apply": "always"
+  },
+  {
+   "term": "SAC",
+   "aliases": [],
+   "case_sensitive": true,
+   "say_it_like": "ess-ay-SEE",
+   "prompt": "S. A. C.",
+   "apply": "always"
+  },
+  {
+   "term": "CoQ10",
+   "aliases": [
+    "Co Q10",
+    "CoQ 10"
+   ],
+   "say_it_like": "koh-kyoo-TEN",
+   "prompt": "co Q ten",
+   "apply": "always"
+  },
+  {
+   "term": "Ubiquinol",
+   "aliases": [],
+   "say_it_like": "yoo-BIK-wih-nol",
+   "prompt": "you-Bick-win-all",
+   "apply": "always"
+  },
+  {
+   "term": "Melanoidins",
+   "aliases": [
+    "melanoidin"
+   ],
+   "say_it_like": "mel-uh-NOY-dinz",
+   "prompt": "mella-Noy-dins",
+   "apply": "always"
+  },
+  {
+   "term": "Hydrogen sulfide",
+   "aliases": [],
+   "say_it_like": "HY-druh-jun SUL-fyde",
+   "prompt": "hydrogen Sull-fide",
+   "apply": "always"
+  },
+  {
+   "term": "Nitric oxide",
+   "aliases": [],
+   "say_it_like": "NY-trik OK-syde",
+   "prompt": "Nye-trick oxide",
+   "apply": "always"
+  },
+  {
+   "term": "Endothelium",
+   "aliases": [],
+   "say_it_like": "en-doh-THEE-lee-um",
+   "prompt": "en-doh-Thee-lee-um",
+   "apply": "always"
+  },
+  {
+   "term": "Endothelial",
+   "aliases": [],
+   "say_it_like": "en-doh-THEE-lee-ul",
+   "prompt": "en-doh-Thee-lee-ul",
+   "apply": "always"
+  },
+  {
+   "term": "Maillard reaction",
+   "aliases": [],
+   "say_it_like": "my-YARD",
+   "prompt": "my-Yard reaction",
+   "apply": "always"
+  },
+  {
+   "term": "Nattokinase",
+   "aliases": [],
+   "say_it_like": "NAT-oh-KY-nayz",
+   "prompt": "Nat-oh-Kye-nace",
+   "apply": "always"
+  },
+  {
+   "term": "Shilajit",
+   "aliases": [],
+   "say_it_like": "SHIL-uh-jeet",
+   "prompt": "Shill-uh-jeet",
+   "apply": "always"
+  },
+  {
+   "term": "Thermogenic",
+   "aliases": [],
+   "say_it_like": "thur-moh-JEN-ik",
+   "prompt": "thur-mo-Jen-ick",
+   "apply": "always"
+  },
+  {
+   "term": "Polyphenols",
+   "aliases": [
+    "polyphenol"
+   ],
+   "say_it_like": "pol-ee-FEE-nolz",
+   "prompt": "polly-Fee-nalls",
+   "apply": "always"
+  },
+  {
+   "term": "Antioxidants",
+   "aliases": [],
+   "say_it_like": "an-tee-OK-sih-dunts",
+   "prompt": "anti-Ox-ih-dents",
+   "apply": "always"
+  },
+  {
+   "term": "Vitamin K2",
+   "aliases": [],
+   "say_it_like": "VY-tuh-min kay TOO",
+   "prompt": "vitamin K two",
+   "apply": "always"
+  },
+  {
+   "term": "Cholesterol",
+   "aliases": [],
+   "say_it_like": "kuh-LES-tuh-rawl",
+   "prompt": "ko-Less-ter-all",
+   "apply": "always"
+  },
+  {
+   "term": "Plaque",
+   "aliases": [],
+   "say_it_like": "PLAK (rhymes with back)",
+   "prompt": "plack",
+   "apply": "always"
+  },
+  {
+   "term": "Prostate",
+   "aliases": [],
+   "say_it_like": "PROS-tayt (no R after the T)",
+   "prompt": "Pross-tate",
+   "apply": "always"
+  },
+  {
+   "term": "Erectile dysfunction",
+   "aliases": [],
+   "say_it_like": "ih-REK-tyle dis-FUNK-shun",
+   "prompt": "ee-Reck-tile dis-Funk-shun",
+   "apply": "always"
+  },
+  {
+   "term": "Hypertension",
+   "aliases": [],
+   "say_it_like": "hy-per-TEN-shun",
+   "prompt": "hyper-Ten-shun",
+   "apply": "always"
+  },
+  {
+   "term": "Dialysis",
+   "aliases": [],
+   "say_it_like": "dy-AL-uh-sis",
+   "prompt": "dye-Al-ih-sis",
+   "apply": "always"
+  },
+  {
+   "term": "Testosterone",
+   "aliases": [],
+   "say_it_like": "tes-TOS-tuh-rone",
+   "prompt": "tess-Toss-ter-own",
+   "apply": "always"
+  },
+  {
+   "term": "Viscosity",
+   "aliases": [],
+   "say_it_like": "vis-KOS-ih-tee",
+   "prompt": "vis-Koss-ih-tee",
+   "apply": "always"
+  },
+  {
+   "term": "Urologist",
+   "aliases": [],
+   "say_it_like": "yoo-ROL-uh-jist",
+   "prompt": "your-All-oh-jist",
+   "apply": "always"
+  },
+  {
+   "term": "Cardiologist",
+   "aliases": [],
+   "say_it_like": "kar-dee-OL-uh-jist",
+   "prompt": "car-dee-All-oh-jist",
+   "apply": "always"
+  },
+  {
+   "term": "Inflammation",
+   "aliases": [],
+   "say_it_like": "in-fluh-MAY-shun",
+   "prompt": "in-fla-May-shun",
+   "apply": "always"
+  },
+  {
+   "term": "Arteries",
+   "aliases": [],
+   "say_it_like": "AR-tuh-reez",
+   "prompt": "Are-ter-ees",
+   "apply": "only_if_wrong"
+  },
+  {
+   "term": "Lisinopril",
+   "aliases": [],
+   "say_it_like": "ly-SIN-uh-pril",
+   "prompt": "lie-Sin-oh-prill",
+   "apply": "always"
+  },
+  {
+   "term": "Amlodipine",
+   "aliases": [],
+   "say_it_like": "am-LOH-dih-peen",
+   "prompt": "am-Low-dih-peen",
+   "apply": "always"
+  },
+  {
+   "term": "Statins",
+   "aliases": [],
+   "say_it_like": "STAT-inz",
+   "prompt": "Stat-ins",
+   "apply": "always"
+  },
+  {
+   "term": "Viagra",
+   "aliases": [],
+   "say_it_like": "vy-AG-ruh",
+   "prompt": "vye-Ag-ruh",
+   "apply": "always"
+  },
+  {
+   "term": "Cialis",
+   "aliases": [],
+   "say_it_like": "see-AL-is",
+   "prompt": "see-Al-iss",
+   "apply": "always"
+  },
+  {
+   "term": "Levitra",
+   "aliases": [],
+   "say_it_like": "luh-VEE-truh",
+   "prompt": "leh-Vee-truh",
+   "apply": "always"
+  },
+  {
+   "term": "Hawthorn",
+   "aliases": [],
+   "say_it_like": "HAW-thorn",
+   "prompt": "Haw-thorn",
+   "apply": "always"
+  },
+  {
+   "term": "Beetroot",
+   "aliases": [],
+   "say_it_like": "BEET-root",
+   "prompt": "Beet-root",
+   "apply": "always"
+  },
+  {
+   "term": "ED",
+   "aliases": [],
+   "case_sensitive": true,
+   "say_it_like": "E. D.",
+   "prompt": "E. D.",
+   "apply": "always"
+  },
+  {
+   "term": "BP",
+   "aliases": [],
+   "case_sensitive": true,
+   "say_it_like": "blood pressure",
+   "prompt": "blood pressure",
+   "apply": "always"
+  },
+  {
+   "term": "GLP-1",
+   "aliases": [
+    "GLP1"
+   ],
+   "case_sensitive": true,
+   "say_it_like": "G. L. P. one",
+   "prompt": "G. L. P. one",
+   "apply": "always"
+  },
+  {
+   "term": "K2",
+   "aliases": [],
+   "case_sensitive": true,
+   "say_it_like": "K two",
+   "prompt": "K two",
+   "apply": "always"
+  },
+  {
+   "term": "FDA",
+   "aliases": [],
+   "case_sensitive": true,
+   "say_it_like": "F. D. A.",
+   "prompt": "F. D. A.",
+   "apply": "always"
+  },
+  {
+   "term": "USA",
+   "aliases": [],
+   "case_sensitive": true,
+   "say_it_like": "U. S. A.",
+   "prompt": "U. S. A.",
+   "apply": "always"
+  },
+  {
+   "term": "Dr.",
+   "aliases": [],
+   "case_sensitive": true,
+   "say_it_like": "Doctor",
+   "prompt": "Doctor",
+   "apply": "always"
+  },
+  {
+   "term": "a.m.",
+   "aliases": [
+    "A.M."
+   ],
+   "say_it_like": "A. M.",
+   "prompt": "A. M.",
+   "apply": "always"
+  },
+  {
+   "term": "garlic",
+   "aliases": [],
+   "say_it_like": "GAR-lick (hard K at the end)",
+   "prompt": "gar-lick",
+   "backup": "gar, lick",
+   "apply": "always"
+  },
+  {
+   "term": "softgels",
+   "aliases": [
+    "softgel",
+    "soft gels",
+    "soft gel"
+   ],
+   "alias_prompts": {
+    "softgel": "soft-jell",
+    "soft gel": "soft-jell"
+   },
+   "say_it_like": "SOFT-jelz (soft G, like 'jelly')",
+   "prompt": "soft-jells",
+   "backup": "soft, jells",
+   "apply": "always"
+  }
+ ]
+}
