@@ -33,7 +33,7 @@ class Ad:
         if not (self.dir / "ad.json").is_file():
             raise Stop(f"There is no ad called {name}. Start it with: studio new {name}")
         self.plan = read(self.dir / "ad.json")
-        self.state = {"voices": {}, "voice_options": {}, "pictures": {}, "cast": None, "claims": None, "model": None, "clips": {}, "jobs": {}, "uploads": {},
+        self.state = {"voices": {}, "voice_options": {}, "pictures": {}, "cast": None, "claims": None, "model": None, "music": None, "clips": {}, "jobs": {}, "uploads": {},
                       "feedback": [], "lessons": [], "learned": None, "fixed_before": []}
         if (self.dir / "state.json").is_file():
             self.state.update(read(self.dir / "state.json"))

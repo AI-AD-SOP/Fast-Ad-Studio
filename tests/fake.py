@@ -52,7 +52,7 @@ class FakeRevana:
         body = self.jobs[jid]
         if any(f in body["input"].get("prompt", "") for f in self.fail):
             return {"status": "failed", "error": {"message": "the model declined"}}
-        return {"status": "succeeded", "output": {"urls": [jid]}, "cost_usd": self.price(body), "quoted_usd": self.price(body)}
+        return {"status": "succeeded", "output": {"urls": [jid] * (2 if body["model"].startswith("suno") else 1)}, "cost_usd": self.price(body), "quoted_usd": self.price(body)}
 
     def download(self, url, dest):
         body = self.jobs[url]
@@ -65,6 +65,8 @@ class FakeRevana:
             secs = i.get("duration", 5)
             ff("-f", "lavfi", "-i", f"testsrc2=s=240x426:r=24:d={secs}", "-f", "lavfi", "-i", f"sine=f=300:d={secs}", "-c:v", "libx264",
                "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", dest)
+        elif body["model"].startswith("suno"):
+            ff("-f", "lavfi", "-i", "sine=f=440:d=4", dest)
         elif body["model"] == "elevenlabs-v4":
             tone = 200 + zlib.crc32(json.dumps(i, sort_keys=True).encode()) % 1800      # every voice has its own sound
             ff("-f", "lavfi", "-i", f"sine=f={tone}:d=8", dest)

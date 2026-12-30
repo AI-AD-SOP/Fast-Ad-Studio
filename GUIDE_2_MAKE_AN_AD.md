@@ -69,7 +69,7 @@ again. Keep the computer on and awake. You don't have to do anything.
 **You should see:** a message that the ad is ready, what Claude fixed, and anything it could not fix.
 
 ## Step 5. Watch the ad
-It is in `ads/[ad name]/final`. Watch it once with sound and once looking only at the picture:
+It is in `ads/[ad name]/final`. Everything on one page: open `dashboard.html` in the same ad folder. Watch it once with sound and once looking only at the picture:
 
 - [ ] Every word of the script is there and said correctly
 - [ ] Voices, faces, hair, clothes and rooms match from start to end
@@ -95,6 +95,8 @@ should need fewer fixes than the last one.
 
 ## Step 6. Get your captions
 **No other changes?** Send: *"Add the captions."*
+
+**Want music?** Ask Claude: *"Add calm piano music."* Or put your own file into the ad's `inputs` folder and say so.
 
 **Want to trim or add music yourself first?** Use CapCut or another app. The separate clips are in `ads/[ad name]/clips`. Don't add captions
 there. Put your exported video into `ads/[ad name]/inputs` and send: *"Caption the video in the inputs folder."*

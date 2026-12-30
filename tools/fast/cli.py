@@ -5,7 +5,7 @@ import os
 import re
 import sys
 
-from . import ROOT, Stop, check, claims, finish, fix, learn, listen, make, media, plan, read, write
+from . import ROOT, Stop, check, claims, extras, finish, fix, learn, listen, make, media, plan, read, write
 from .jobs import unfinished
 from .plan import Ad
 from .revana import KEY, Revana, load_key
@@ -60,7 +60,8 @@ def ready():
         ok = True
     except ImportError:
         ok = False
-    rows += [("Listening tool", ok and (listen.MODEL / "model.bin").is_file()), ("Voice tool", listen.voices_ready())]
+    rows += [("Listening tool", ok and (listen.MODEL / "model.bin").is_file()), ("Voice tool", listen.voices_ready()),
+             ("Sound checker", extras.sound_checker().is_file()), ("Node.js (for the video viewer and finding skills)", bool(shutil.which("npx")))]
     if (ROOT / ".git").exists():                         # a downloaded copy has no .git and can't upload anything
         hooks = subprocess.run(["git", "config", "core.hooksPath"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         rows.append(("Privacy check before every save", hooks == ".githooks"))
@@ -160,6 +161,13 @@ def build():
     cmd("sound", "replace the sound between two moments (free)", "ad", "clip", "file", a_, b_)
     cmd("trim", "keep only a part of a clip (free)", "ad", "clip", a, b)
     cmd("back", "go back to an earlier version of a clip (free)", "ad", "clip", "version")
+    cmd("sounds", "what is heard besides speech, clip by clip (free, about a minute each)", "ad", ids)
+    cmd("speak", "one script line, or some of its words, in the locked voice", "ad", "line", ("--words", {}), ("--base", {}), price)
+    cmd("music", "make background music (two tracks)", "ad", "title", ("--style", {"required": True}), ("--seconds", {"type": int}),
+        ("--avoid", {"default": ""}), price)
+    cmd("split", "separate the voice from the music of a clip or file", "ad", "source", price)
+    cmd("frame", "save a picture out of a clip, to use as a reference (free)", "ad", "source", ("second", {"type": float}), "name")
+    cmd("dashboard", "write dashboard.html: the whole ad on one page (free)", "ad")
     cmd("assemble", "put the ad together (free)", "ad", ("--music", {}))
     cmd("check-ad", "check the whole ad (free)", "ad")
     cmd("captions", "burn in the captions (free)", "ad", ("--video", {}))
@@ -265,6 +273,25 @@ def run(o):
         fix.trim(ad, o.clip, o.start or 0.0, o.end)
     elif c == "back":
         fix.back(ad, o.clip, o.version)
+    elif c == "sounds":
+        for cid, found in extras.sounds(ad, o.clips):
+            print(f"clip {cid}: " + ("NOT checked, the sound checker had a problem" if found is None else ""))
+            for x in found or []:
+                print("   ", x)
+        print("These are hints. Look and listen at that moment before calling it a flaw.")
+    elif c == "speak":
+        f = extras.speak(ad, o.line, o.words, o.base, dry=o.price)
+        f and print(f"{f}\nLay it over the clip: studio sound {ad.name} <clip> {f.relative_to(ad.dir).as_posix()} --from ... --to ...")
+    elif c in ("music", "split"):
+        done = extras.music(ad, o.title, o.style, o.seconds, o.avoid, dry=o.price) if c == "music" else extras.split(ad, o.source, dry=o.price)
+        for j in done:
+            f = ad.dir / j["file"]
+            print("\n".join(str(x) for x in (f, f.with_name(f"{f.stem}-2{f.suffix}")) if x.is_file()))
+    elif c == "frame":
+        f = extras.frame(ad, o.source, o.second, o.name)
+        print(f"{f}\nIn the plan: \"file\": \"{f.relative_to(ad.dir).as_posix()}\"")
+    elif c == "dashboard":
+        print(extras.dashboard(ad))
     elif c == "assemble":
         print(finish.assemble(ad, o.music))
     elif c == "check-ad":

@@ -10,7 +10,7 @@ Do the steps in order, and check **You should see** before you go on.
 - [ ] A **Windows** computer
 - [ ] Your invite to the company's **Claude Team plan**, accepted. No invite? Check your spam folder, then ask the team lead.
 - [ ] Your own **Revana account with credits**, and an **API key** from it (revana.si). The key is like a password: never share it.
-- [ ] About **15 GB of free space**
+- [ ] About **20 GB of free space**
 
 ## Step 1. Install Claude
 1. Go to **claude.com/download** and download the Windows app.
@@ -44,7 +44,9 @@ Copy this, paste it into the chat, and send it:
 - If your computer asks for permission to install something, say yes.
 - The downloads are several GB, so this can take a while. Keep the computer on and awake.
 
-**You should see:** a message from Claude that lists what is ready and what you still have to do.
+- If Claude asks you to restart the app, do it, open the same folder again, and allow the project's tool server (the video viewer).
+
+**You should see:** a message from Claude that lists what is ready and what you still have to do. Skills and plugins are included: you don't install any.
 
 ## Step 5. Save your Revana key
 1. Open your project folder in File Explorer.

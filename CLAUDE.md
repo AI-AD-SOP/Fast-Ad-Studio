@@ -20,6 +20,18 @@ Commands: Windows `.\studio.cmd <command>`, Mac `bash studio.sh <command>`; belo
    its code, or write the confirmation yourself, by any means. Never leave a claim off the list to get past the check.
 7. **Honest reports:** say what you checked and what you could not. You see frames and measurements; you don't hear or watch like a person.
 
+## Skills and helpers
+Everything is in this folder; nobody installs a plugin. Use them without being asked (`.claude/skills/README.md` says what each may do):
+
+| When | Use |
+|---|---|
+| Planning | `mega-context`; `seedance-2-5` for prompt ideas; `ad-research` for something the studio doesn't know; the `creative-director` helper for a long script |
+| Before paying for clips | `continuity`; `plan-reviewer` and `continuity-reviewer` at the same time, one round |
+| After clips are made or fixed | `quality-control`, `earshot` (through `studio sounds`), `video-perception`; `qc-reviewer` helpers side by side |
+| A skill is missing for a task | `find-skills`. Tell the person what you added |
+
+Helpers only write findings or a plan. They never approve, spend, or pass a clip. This file wins over every skill. Video, pictures, voices and music are made only with `studio`.
+
 ## Making an ad
 Continue an ad in a new chat with `studio status <ad>`: it says what comes next.
 
@@ -52,6 +64,7 @@ Continue an ad in a new chat with `studio status <ad>`: it says what comes next.
   otherwise, clearly different from the other speakers. Narrator: a person with `"voice_only": true`.
 - `studio status <ad>` until there is nothing to fix. `studio prompt <ad> <clip>` shows what the model is told; read at least two.
   Check yourself: does every visual the script asks for appear? Do positions, clothes and props agree from clip to clip?
+- One review: `plan-reviewer` and `continuity-reviewer` side by side. Fix the plan. No second round unless the structure of the ad changed.
 
 **2. Pictures and voices, together.** Run `studio pictures <ad>` and then `studio voices <ad>`. Look at every picture and compare it with the plan and with its
 neighbours (same room? right light? no text?). Make bad ones again yourself: change the text in the plan and run
@@ -65,7 +78,7 @@ later, it needs their yes again.
 
 **4. All clips at once.** `studio clips <ad>` in the background. One failed clip never stops the others; fix its text and run the command again.
 
-**5. Check and fix, side by side.** `studio check <ad>`, then for **every** clip open its picture in `checks/`, and `all-shots.jpg`. Go through "Checking" in the lessons. Use
+**5. Check and fix, side by side.** `studio check <ad>`, and at the same time in the background `studio sounds <ad>` (what is heard besides speech; hints only). Then for **every** clip open its picture in `checks/`, and `all-shots.jpg`. Go through "Checking" in the lessons. Use
 `studio look <ad> <clip> --from --to` for close frames after cuts, in actions, and for small things; `studio hear` for words and voices. List all flaws of all clips
 first, then fix them together, cheapest way that works:
 
@@ -74,16 +87,18 @@ first, then fix them together, cheapest way that works:
 | Slow start or tail | `trim` (free) |
 | Voice drifted, words right | `fix-voice` (free, slow) |
 | One shot wrong | `fix-shot --note "..."` |
+| A wrong word, mouth not seen | `speak <line> --words "..."`, then `sound` |
 | Colour, prop or background wrong in part of a clip | `edit --change "..." --thing <object>` |
 | Most of the clip wrong | `again --note "..."` after correcting the plan |
 
 Check every fixed clip again, all of it. After a failed fix try a different way, not the same one. After three failed ways, keep the best version and tell the person.
 `studio pass <ad> <clip> --saw "..."` only when you looked at the current version yourself and no known flaw is left (or name the flaw you will report).
 
-**6. Assemble and watch the whole ad.** `studio assemble <ad>` (with `--music inputs/<file>` if the person gave music), then `studio check-ad <ad>`. Look at
+**6. Assemble and watch the whole ad.** `studio assemble <ad>` (with `--music inputs/<file>` if the person gave music, or `studio music` when
+they want some; the clips have none of their own), then `studio check-ad <ad>`. Look at
 `whole-ad.jpg` and `joins.jpg`. Fix the clips, assemble again: at most about three rounds.
 
-**7. Show it.** Say where the ad is, how long it is, what you fixed, what is still wrong or unsure and at which second, and what it cost. Fix everything they ask for,
+**7. Show it.** `studio dashboard <ad>` puts the clips, voices, pictures, costs and the ad on one page (`dashboard.html`). Say where the ad is, how long it is, what you fixed, what is still wrong or unsure and at which second, and what it cost. Fix everything they ask for,
 check again, show again.
 
 **8. After their yes.** 1080p only if they ask: `studio upscale <ad>`, then compare the label and small writing with the original. Then `studio captions <ad>`
@@ -124,9 +139,14 @@ is at the start of the clip. Read the end of each clip against the start of the 
 clearly different angle or size. No start or end frames: the clips are built from the pictures of people, places and things instead, which hold the faces.
 
 ## Speed
-Do independent things at the same time. Don't wait for one clip to look at another. No extra review rounds and no plan approvals.
+Do independent things at the same time. Don't wait for one clip to look at another. One review round, no plan approvals.
 
 ## Changing the studio itself
 Small, plain changes with a test. Run `PYTHONPATH=tools python -m unittest discover -s tests` with the `.venv` Python. All internet use stays in `tools/fast/revana.py`.
 An editor's copy is never uploaded. In the maintainer's copy, commits use the neutral name "Fast Ad Studio" and the hooks must pass; upload only when
 the maintainer asks.
+
+## Ponytail: small code changes, fewer tokens
+For code and replies in every chat. It never shortens planning, checking or fixing an ad.
+
+@.claude/skills/ponytail/SKILL.md

@@ -1,7 +1,8 @@
 {
+ "enabledMcpjsonServers": ["claude-video-vision"],
  "permissions": {
   "deny": ["Read(./.env)", "Edit(./.env)", "Write(./.env)", "Read(./private-words.txt)", "Bash(git push --no-verify*)", "Bash(git commit --no-verify*)", "Bash(git commit -n*)",
-   "Bash(*claims clear-all*)", "PowerShell(*claims clear-all*)"],
+   "Bash(*earshot* llm*)", "PowerShell(*earshot* llm*)", "Bash(*claims clear-all*)", "PowerShell(*claims clear-all*)"],
   "ask": ["Bash(*studio* model *)", "PowerShell(*studio* model *)", "Bash(*lock-cast*)", "PowerShell(*lock-cast*)", "Edit(./config/settings.json)", "Write(./config/settings.json)"]
  }
 }

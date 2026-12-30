@@ -143,7 +143,10 @@ class Shop:
                 self._failed(job, why)
                 raise Stop(f"Revana could not make it (no charge): {why}")
             self.api.sleep(self.poll)
-        self.api.download(r["output"]["urls"][0], self.ad.dir / job["file"])
+        first = self.ad.dir / job["file"]
+        for n, url in enumerate(r["output"]["urls"][1:] if job["kind"] in ("music", "split") else [], 2):
+            self.api.download(url, first.with_name(f"{first.stem}-{n}{first.suffix}"))      # the second track, or the other half of a split
+        self.api.download(r["output"]["urls"][0], first)
         with self.ad.lock:
             job.update(status="done", usd=float(r["cost_usd"] if r.get("cost_usd") is not None else r["quoted_usd"]),
                        sha=sha(self.ad.dir / job["file"]))

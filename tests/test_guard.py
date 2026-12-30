@@ -38,10 +38,12 @@ class Guard(unittest.TestCase):
         self.assertEqual(guard.look("f", ok, {"Zebulon"}, set()), [])
 
     def test_files(self):
-        for path in (".env", "ads/x/ad.json", "ads/x/script.txt", "knowledge/face.png", "private-words.txt", "tools/x.exe", "notes.txt"):
+        for path in (".env", "ads/x/ad.json", "ads/x/script.txt", "knowledge/face.png", "private-words.txt", "tools/x.exe", "notes.txt",
+                     ".claude/settings.local.json", ".claude/skills/earshot/voice.wav", ".claude/skills/x/notes.txt", ".claude/agents/run.py"):
             self.assertTrue(guard.one_file(path, b"x", set(), set()), path)
         self.assertTrue(guard.one_file(next(iter(guard.PICTURES)), b"another picture", set(), set()))
-        self.assertEqual(guard.one_file("tools/fast/plan.py", b"x = 1", set(), set()), [])
+        for path in ("tools/fast/plan.py", ".mcp.json", ".claude/agents/qc-reviewer.md", ".claude/skills/earshot/LICENSE", ".claude/skills/seedance-2-5/reference/techniques.md"):
+            self.assertEqual(guard.one_file(path, b"x = 1", set(), set()), [], path)
 
     def test_real_commits_are_blocked(self):
         """In a throwaway project: the hooks stop a key, a real name and an old version that had an address in it."""

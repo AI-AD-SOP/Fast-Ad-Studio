@@ -233,6 +233,8 @@ def placed(ad, job):
     elif "swap" in t:
         from . import fix
         fix.place(ad, job)
+    elif "clip" not in t:
+        return                                          # music, a spoken line, a split or a 1080p piece: the file itself is the result
     else:
         add_version(ad, t["clip"], t["version"], job["file"], ("made again" + (f": {t['note']}" if t.get("note") else "")) if t["version"] > 1 else "first take")
 

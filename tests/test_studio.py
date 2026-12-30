@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fake import FakeRevana, ff  # noqa: E402
-from fast import ROOT, Stop, check, claims, cli, finish, fix, jobs, learn, listen, make, media, plan, read, revana, say, write  # noqa: E402
+from fast import ROOT, Stop, check, claims, cli, extras, finish, fix, jobs, learn, listen, make, media, plan, read, revana, say, write  # noqa: E402
 
 
 class Case(unittest.TestCase):
@@ -460,6 +460,67 @@ class Learning(Case):
         make.clips(ad, self.api)
         make.clips(ad, self.api, only=["02"], again=True, note="the pouch was missing")
         self.assertEqual(learn.fixes(ad), ["clip 02: made again: the pouch was missing"])
+
+
+class Extras(Case):
+    def test_music_split_and_a_spoken_line(self):
+        ad = self.cast()
+        with self.assertRaisesRegex(Stop, "10 to 360"):
+            extras.music(ad, "hope", "warm piano", 5, api=self.api)
+        extras.music(ad, "Hope", "warm piano", 60, api=self.api)
+        extras.music(ad, "Hope", "warm piano", 60, api=self.api)
+        self.assertEqual(sorted(f.name for f in (ad.dir / "sound").iterdir()),
+                         ["music-hope-v1-2.mp3", "music-hope-v1.mp3", "music-hope-v2-2.mp3", "music-hope-v2.mp3"])
+        make.clips(ad, self.api)
+        extras.split(ad, "01", api=self.api)
+        self.assertTrue(self.api.creates[-1][1]["input"]["audio_url"].startswith("https://api.revana.si/"))
+        self.assertTrue((ad.dir / "sound" / "split-01-v1-v1-2.mp3").is_file())
+        with self.assertRaisesRegex(Stop, "not in line L2"):
+            extras.speak(ad, "L2", "need to walk", api=self.api)
+        with self.assertRaisesRegex(Stop, "not in line L2"):
+            extras.speak(ad, "L2", "need to tal", api=self.api)
+        out = extras.speak(ad, "L2", "need to talk", api=self.api)
+        self.assertEqual(self.api.creates[-1][1]["input"]["voice"], make.voice_id("Brian"))
+        self.assertTrue(out.is_file())
+        kept = finish.leftovers(ad)
+        self.assertIn(ad.dir / "sound" / "music-hope-v1.mp3", kept)
+        ad.state["music"] = "sound/music-hope-v1.mp3"                    # the music in the ad is not a leftover
+        self.assertNotIn(ad.dir / "sound" / "music-hope-v1.mp3", finish.leftovers(ad))
+
+    def test_an_interrupted_piece_without_a_clip_can_be_finished(self):
+        ad = self.cast()
+        extras.music(ad, "Hope", "warm piano", api=self.api)
+        job = list(ad.state["jobs"].values())[-1]
+        job.update(status="running", placed=False)
+        n = len(self.api.creates)
+        make.resume(ad, self.api)
+        self.assertEqual((job["placed"], len(self.api.creates)), (True, n))
+
+    def test_a_frame_becomes_a_reference(self):
+        ad = self.cast()
+        make.clips(ad, self.api)
+        f = extras.frame(ad, "01", 2.0, "Kitchen, stove side")
+        self.assertEqual(f.relative_to(ad.dir).as_posix(), "inputs/frames/kitchen-stove-side.png")
+        for second, name in ((99, "x"), (1, "Kitchen, stove side")):
+            with self.assertRaises(Stop):
+                extras.frame(ad, "01", second, name)
+        self.assertNotIn(f, finish.leftovers(ad))
+
+    def test_dashboard_shows_the_whole_ad(self):
+        first = extras.dashboard(self.ad()).read_text(encoding="utf-8")      # nothing made yet
+        self.assertIn("not agreed yet", first)
+        ad = self.cast()
+        make.clips(ad, self.api, only=["01"])
+        page = extras.dashboard(ad).read_text(encoding="utf-8")
+        for x in ("clips/01-v1.mp4", "not made yet", "voices/anna-LOCKED.wav", "approved", "seedance"):
+            self.assertIn(x, page)
+
+    def test_the_sound_check_leaves_speech_out(self):
+        text = ("SECTIONS\n  0:00.00-0:13.15  voice: narration\n\nTRANSCRIPT   time  kind\n== 0:00.00-0:13.15  voice (+5)\n 0:01.51  VOICE  spoken word\n"
+                " 0:02.00  VOICE? breath\n 0:03.00  GAP    drop\n 0:04.67  -      high onset\n 0:17.18  HIT    dog bark\n 0:20.71  CUT  no onset\n\nNOTES  x\n 0:01.00  HIT no\n")
+        self.assertEqual(extras.heard(text), ["0:00.00-0:13.15  voice: narration", "0:17.18  HIT    dog bark"])
+        with mock.patch.object(extras, "sound_checker", lambda: self.tmp / "nothing"), self.assertRaisesRegex(Stop, "not checked"):
+            extras.sounds(self.ad())
 
 
 class Saving(Case):

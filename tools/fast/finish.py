@@ -51,6 +51,8 @@ def assemble(ad, music=None):
     media.ff(*inputs, "-filter_complex", ";".join(g), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "14", "-preset", "medium",
              "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out)
     write(ad.dir / "final" / "joins.json", joins)
+    ad.state["music"] = music or None
+    ad.save()
     for old in (final_file(ad, "captions"), final_file(ad, "1080p")):       # made from the previous version, so out of date
         old.unlink(missing_ok=True)
     return out
@@ -236,8 +238,9 @@ def leftovers(ad):
     keep = {ad.dir / n for n in ("ad.json", "script.txt", "state.json", "cast.html", "lessons.md", "claims-confirmation.md")}
     keep |= {ad.dir / v["file"] for v in ad.state["voices"].values()} | {ad.dir / p["file"] for p in ad.state["pictures"].values()}
     keep |= {ad.dir / x["versions"][str(x["current"])]["file"] for x in ad.state["clips"].values()}
+    keep |= {ad.dir / ad.state["music"], plan.ROOT / ad.state["music"]} if ad.state["music"] else set()
     keep |= {f for f in (ad.dir / "final").glob("*") if f.suffix == ".mp4"}
-    made = [ad.dir / d for d in ("clips", "voices", "pictures", "checks", "final")]     # files the person put elsewhere are never touched
+    made = [ad.dir / d for d in ("clips", "voices", "pictures", "checks", "final", "sound")]     # files the person put elsewhere are never touched
     return sorted(f for d in made if d.is_dir() for f in d.rglob("*") if f.is_file() and f not in keep)
 
 

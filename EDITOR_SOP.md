@@ -35,6 +35,8 @@ Prices from December 2026, paid from your Revana credits:
 | A picture of a person, room or object | $0.04 |
 | A voice to choose from | $0.04 |
 | Making one shot again | $0.40 to $0.70 |
+| Music (two tracks to choose from) | $0.06 |
+| Separating voice and music | $0.07 |
 | 1080p version | $0.015 per second, so $3 for a 3-minute ad |
 
 Checking, voice repairs, putting the ad together and captions are free. Claude shows the cost before each paid step, then continues. It
@@ -74,18 +76,21 @@ Never read or write `.env`; the editor saves the key themselves (Guide 1, Step 5
 
 **Windows**
 1. `winget install --id Python.Python.3.12 --exact --scope user`, `winget install --id Git.Git --exact`,
-   `winget install --id Gyan.FFmpeg --exact`. If a new command is not found, ask the editor to restart the Claude app.
+   `winget install --id Gyan.FFmpeg --exact`, `winget install --id OpenJS.NodeJS.LTS --exact`. If a new command is not found, ask the editor to restart the Claude app.
 2. In the background: `py -3.12 tools/setup.py`
 
 **Mac** (Apple chip)
 1. Homebrew must be there: `/opt/homebrew/bin/brew`. If not, the editor does the Homebrew part of Guide 1, Step 4 themselves, because it
    needs their password.
-2. `brew install python@3.12 git ffmpeg-full`, then `brew unlink ffmpeg` (an error is fine) and `brew link --force --overwrite ffmpeg-full`. The
+2. `brew install python@3.12 git node ffmpeg-full`, then `brew unlink ffmpeg` (an error is fine) and `brew link --force --overwrite ffmpeg-full`. The
    regular FFmpeg on Homebrew can't write captions.
 3. In the background: `/opt/homebrew/bin/python3.12 tools/setup.py`
 
 **Both**
 1. Run `studio ready` (Windows `.\studio.cmd ready`, Mac `bash studio.sh ready`). It lists what is ready and what is missing, and costs nothing.
    The key is missing until the editor has done Step 5.
-2. If the folder was cloned with git, run `git remote remove origin`, so nothing can be uploaded from an editor's computer.
-3. Report in plain language what is ready and what the editor still has to do.
+2. Skills and helpers are in `.claude`, and the video viewer is in `.mcp.json`: the editor installs no plugins. Check that the `claude-video-vision` tools are
+   loaded. If not, ask the editor to restart the Claude app and allow the project's tool server. Then call `video_configure` with backend `local`,
+   so footage never leaves the computer.
+3. If the folder was cloned with git, run `git remote remove origin`, so nothing can be uploaded from an editor's computer.
+4. Report in plain language what is ready and what the editor still has to do.

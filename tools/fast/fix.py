@@ -158,6 +158,13 @@ def sound(ad, cid, wav, start, end, why="sound replaced"):
     ad.save()
 
 
+def convert(src, voice_file, out, keep_intonation=True):
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "voice_convert.py"), "convert", str(src), str(voice_file), str(out),
+                        *(["--keep-intonation"] if keep_intonation else [])], stdin=subprocess.DEVNULL)
+    if r.returncode or not out.is_file():
+        raise Stop("The voice tool did not finish; is it installed? (EDITOR_SOP.md, setup checklist)")
+
+
 def voice(ad, cid, who, start, end, keep_intonation=True):
     """Same words, same timing, but in the person's locked voice (free; about 15-30 s of work per second of speech)."""
     if who not in ad.state["voices"]:
@@ -166,10 +173,7 @@ def voice(ad, cid, who, start, end, keep_intonation=True):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         src, out = Path(tmp) / "in.wav", Path(tmp) / "out.wav"
         media.ff("-ss", f"{start:.3f}", "-to", f"{end:.3f}", "-i", f, "-vn", "-ac", "1", "-ar", "44100", src)
-        r = subprocess.run([sys.executable, str(ROOT / "tools" / "voice_convert.py"), "convert", str(src), str(locked), str(out),
-                            *(["--keep-intonation"] if keep_intonation else [])], stdin=subprocess.DEVNULL)
-        if r.returncode or not out.is_file():
-            raise Stop("The voice tool did not finish; is it installed? (EDITOR_SOP.md, setup checklist)")
+        convert(src, locked, out, keep_intonation)
         a, b = media.loudness(src), media.loudness(out)
         if a is not None and b is not None and min(a, b) > -60:         # as loud as it was
             level = Path(tmp) / "level.wav"

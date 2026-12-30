@@ -22,6 +22,7 @@ Those two guides are all you need. The other files and folders are for Claude.
 - **EverWell work only.** The [team rules](EDITOR_SOP.md#rules) are short.
 - **Health claims are confirmed first.** Claude lists them and you confirm them with one command.
 - **It gets better with every ad.** Your feedback and every fix become lessons that Claude reads before the next ad.
+- **Skills and plugins are included.** You don't install any.
 - **Keep your key private.** Never put it in the chat, a screenshot or GitHub.
 - **Rules, costs, and how to get a newer version:** [EDITOR_SOP.md](EDITOR_SOP.md)
 
@@ -39,6 +40,7 @@ After an ad, ask Claude to upload the new lessons, then send the team the new ZI
 | `knowledge/` | Product photo, pronunciation, voices, honest-advertising rules, research on good ads |
 | `config/settings.json` | Spending limit per ad, video model, caption font |
 | `config/example-ad.json` | What a plan looks like |
+| `.claude/skills/`, `.claude/agents/`, `.mcp.json` | Skills, helpers and the video viewer. They load by themselves |
 | `tools/fast/` | The software. `tools/fast/revana.py` is the only file that uses the internet |
 | `tools/guard.py` | The privacy check: no keys and no personal information on GitHub |
 | `tests/` | `python -m unittest discover -s tests` (no internet, no credits) |
