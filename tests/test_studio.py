@@ -134,9 +134,9 @@ class VoicesFirst(Case):
     def test_every_clip_gets_the_locked_voices(self):
         ad = self.cast()
         make.clips(ad, self.api)
-        sent = [b["input"] for _, b in self.api.creates if b["model"] == "seedance-2.5"]
-        self.assertEqual(sorted(len(i["audio_urls"]) for i in sent), [1, 2])
-        self.assertTrue(any("ANNA" not in p and p.endswith("anna-LOCKED.wav") for p, _ in self.api.uploads))
+        name = {f"https://api.revana.si/v1/uploads/{n}": Path(p).name for n, (p, _) in enumerate(self.api.uploads, 1)}
+        sent = [[name[u] for u in b["input"]["audio_urls"]] for _, b in self.api.creates if b["model"] == "seedance-2.5"]
+        self.assertEqual(sorted(sent), [["anna-LOCKED.wav"], ["anna-LOCKED.wav", "dan-LOCKED.wav"]])     # clip 02 is ANNA LATER
         self.assertLess(media.probe(ad.dir / "voices" / "anna-LOCKED.wav")["seconds"], 15.01)
 
     def test_a_wrong_voice_is_flagged(self):

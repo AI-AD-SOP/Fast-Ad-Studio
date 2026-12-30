@@ -1,5 +1,7 @@
 """A pretend Revana for the tests: same answers, no internet, no money. Videos are drawn by FFmpeg."""
+import json
 import shutil
+import zlib
 import subprocess
 import threading
 
@@ -28,8 +30,9 @@ class FakeRevana:
         return self.money
 
     def upload(self, path, mime):
-        self.uploads.append((str(path), mime))
-        return f"https://api.revana.si/v1/uploads/{len(self.uploads)}"
+        with self.lock:
+            self.uploads.append((str(path), mime))
+            return f"https://api.revana.si/v1/uploads/{len(self.uploads)}"
 
     def create(self, body, idem):
         with self.lock:
@@ -61,6 +64,7 @@ class FakeRevana:
             ff("-f", "lavfi", "-i", f"testsrc2=s=240x426:r=24:d={secs}", "-f", "lavfi", "-i", f"sine=f=300:d={secs}", "-c:v", "libx264",
                "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", dest)
         elif body["model"] == "elevenlabs-v4":
-            ff("-f", "lavfi", "-i", "sine=f=200:d=8", dest)
+            tone = 200 + zlib.crc32(json.dumps(i, sort_keys=True).encode()) % 1800      # every voice has its own sound
+            ff("-f", "lavfi", "-i", f"sine=f={tone}:d=8", dest)
         else:
             ff("-f", "lavfi", "-i", "color=c=gray:s=300x400:d=0.1", "-frames:v", "1", dest)
