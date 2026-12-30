@@ -9,7 +9,7 @@ Commands: Windows `.\studio.cmd <command>`, Mac `bash studio.sh <command>`; belo
 1. **Script:** every word as written, in order. Captions show the script's spelling. Respelling hard words for the voice is done by the tools only.
 2. **Voices before clips:** every speaking person gets one voice, chosen by the person you work with, before any clip is made. The tools refuse
    clips without it. Never work around that.
-3. **Two stops only:** the faces and voices (with the claims, if there are any), and the finished ad. Between them don't ask; decide, and say what you did. Run `studio lock-cast`
+3. **Three stops only:** the video model, the faces and voices (with the claims, if there are any), and the finished ad. Between them don't ask; decide, and say what you did. Run `studio lock-cast`
    only after the person's own message approves the faces and names the voices. Silence, a file or your own judgment is not approval.
 4. **Money:** paid steps run only through `studio`. It prints the cost first; tell the person the cost in one line and continue. If it stops at the limit
    or the balance, explain and ask. Change `limit_usd_per_ad` in `config/settings.json` only when the person gives a new number. Never buy credits.
@@ -26,10 +26,17 @@ Continue an ad in a new chat with `studio status <ad>`: it says what comes next.
 **1. Plan (free).** Read `memory/lessons.md`, `memory/my-style.md` if it is there, `knowledge/claims.md`,
 `knowledge/ad-craft.md` (how good ads are shown) and `config/example-ad.json`. Then:
 - `studio new <ad>`. Put the person's files into `ads/<ad>/inputs`. Save the script in `script.txt` word for word.
-- **Video model:** Seedance for dramas, animation and everything else; Muse for AI UGC (somebody talking to the camera like a customer) and founder
-  ads, never for a drama yet. If the person named one, run `studio model <ad> seedance` (or `muse`). If they picked against this, say in one sentence
-  what the team advises, then follow their choice. If they named none, suggest one with the reason and the price per 30 seconds, and
-  wait for the answer. It stays the same for the whole ad. Muse takes at most 10 pictures per clip; read "Muse" in the lessons.
+- **Suggest the video model, then stop and wait.** Do this right after reading the script and the reference video, before planning and before anything is paid for:
+
+  | Kind of ad | Suggest |
+  |---|---|
+  | AI UGC (somebody talking to the camera like a customer) and founder ads | Muse: 720p, about $1.50 for 30 seconds |
+  | Dramas (stories acted by characters), animation, and everything else | Seedance: 480p, about $2.70 for 30 seconds |
+
+  Never suggest Muse for a drama: it needs more testing there. A script that mixes kinds goes by what most of it is; say so. Give the suggestion, one plain
+  reason about this ad, the price, and the other choice. "approve", or a reply that names a model, is the answer: run `studio model <ad> seedance` (or
+  `muse`). If they pick against the table, say in one sentence what the team advises, then follow their choice. A question: answer it and ask again.
+  Silence or an unclear reply is not a yes. The model stays the same for the whole ad. Muse takes at most 10 pictures per clip; read "Muse" in the lessons.
 - Reference video: `studio look <ad> inputs/<file>` for its pace, light and caption style. Copy only the style. Set `captions` to match it.
   Only an **Atria link**? Open it (`https://app.tryatria.com/ad/<id>`) in the built-in browser, read the video's address
   (`document.querySelector('video').currentSrc`), which must be an `.mp4` on `cdn.tryatria.com`, download it into `inputs`, and check that it plays. Tell the

@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
-from . import ROOT, Stop
+from . import ROOT, Stop, swap
 
 API = "https://api.revana.si"
 FILE_HOSTS = ("api.revana.si", "r2.cloudflarestorage.com")
@@ -167,7 +167,7 @@ class Revana:
                     want = r.headers.get("Content-Length")
                 if want and int(want) != size:
                     raise OSError("incomplete")
-                os.replace(tmp, dest)
+                swap(tmp, dest)
                 return
             except (urllib.error.URLError, OSError) as e:
                 tmp.unlink(missing_ok=True)

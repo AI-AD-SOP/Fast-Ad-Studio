@@ -9,13 +9,15 @@ To make ads you only need the guides: set up your computer once ([Windows](GUIDE
 3. **Health claims:** use only the approved script. Never ask for visuals that promise a medical result. The claims in approved EverWell
    scripts are already cleared with the brand: Claude gives you one command to confirm them. Is one new, or does it look wrong? Ask the
    team lead first.
-4. **Faces and voices first.** Pick one voice per character and approve the faces before any clip is made.
+4. **Video model, faces and voices first.** Approve the model Claude suggests, or name the other one. Pick one voice per character and approve the faces before any clip is made.
 5. **One ad per chat, one chat at a time.** It also saves your Claude usage.
 6. **EverWell work only.** Don't use the team's Claude for personal projects or other clients.
 7. **Don't share your Claude login** with anyone.
 8. **All video is made through Revana,** with this studio's own commands.
 
 ## Which video model
+Claude suggests one for each ad and waits for your answer before it makes anything.
+
 | Model | Use it for | Makes | 30 seconds cost about |
 |---|---|---|---|
 | **Seedance** | Dramas and everything else | 480p | $2.70 |

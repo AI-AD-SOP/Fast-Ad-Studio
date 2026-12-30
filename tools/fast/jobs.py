@@ -48,7 +48,7 @@ class Shop:
     def video(self):
         """The video model the person agreed to for this ad."""
         if not self.ad.state["model"]:
-            raise Stop("The video model is not agreed yet")
+            raise Stop(f"Nothing is made yet: suggest a video model, wait for the person's approval, then run studio model {self.ad.name} seedance (or muse)")
         return self.cfg["video"][self.ad.state["model"]]
 
     # ---- money
@@ -60,6 +60,8 @@ class Shop:
         """wanted: [{"what": words, "target": {...}, "file": path in the ad, "body": request}]. Makes them all at once."""
         if not wanted:
             return []
+        if not dry:
+            self.video()                                 # nothing is paid for before the person agreed to the video model
         self.unfinished()
         with ThreadPoolExecutor(6) as pool:
             prices = list(pool.map(lambda w: self.api.quote(w["body"]), wanted))

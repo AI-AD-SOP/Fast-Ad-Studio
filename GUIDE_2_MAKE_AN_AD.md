@@ -2,37 +2,41 @@
 
 First time? Set up your computer first: [Windows](GUIDE_1_SET_UP_WINDOWS.md) or [Mac](GUIDE_1_SET_UP_MAC.md).
 
-**The whole job:** start → approve the faces and voices → Claude makes the whole ad → watch it → captions → finish.
+**The whole job:** start → pick the video model → approve the faces and voices → Claude makes the whole ad → watch it → captions → finish.
 
 **You need:**
 - [ ] The **final script**. Claude never changes the words.
 - [ ] A **reference video**: an ad with the look you want. Only its style is copied, not its story. Can't download it from Atria? The
       **Atria link** is enough: Claude tries to get the video itself, and tells you if it can't.
-- [ ] The **video model**, from this table:
-
-| Kind of ad | Model for now |
-|---|---|
-| Dramas (stories with characters) and everything else | **Seedance** |
-| AI UGC and founder ads | **Muse** |
-
-Don't use Muse for dramas yet: it needs more testing there. The team lead tells you when this changes.
 
 ## Step 1. Start
 1. In the Claude app, open the **Code** tab, then your project folder.
 2. Start a **new chat** (one chat per ad) and attach the script and the reference video.
 3. Send this, with your own ad name:
 
-> Make a new EverWell Black ad called **[ad name]**. The script and the reference video are attached. The video model is
-> **[Seedance or Muse]**. Follow the steps in CLAUDE.md, and stop only
-> for the faces and voices, and when the ad is finished.
+> Make a new EverWell Black ad called **[ad name]**. The script and the reference video are attached. Follow the steps in
+> CLAUDE.md, and stop only for the video model, the faces and voices, and when the ad is finished.
 
-If the script has several hooks, say which one to use. Not sure about the video model? Leave that sentence out: Claude suggests one, says
-why, and waits for your answer.
+If the script has several hooks, say which one to use.
+
+## Step 2. Pick the video model
+Claude reads your script, suggests a video model, and says why and what it costs. **It makes nothing and spends nothing until you answer.**
+
+- **Agree?** Send `approve`
+- **Want the other one?** Send *"Use Muse"* or *"Use Seedance"*
+
+| Kind of ad | Model for now |
+|---|---|
+| AI UGC and founder ads | **Muse** |
+| Dramas (stories with characters) and everything else | **Seedance** |
+
+Don't use Muse for dramas yet: it needs more testing there. The team lead tells you when this changes. If Claude asks for permission to set
+the model, click **Allow**.
 
 **What happens next:** Claude plans the ad. Then it makes a picture of every character, room and important object, and two or three
 voices for everybody who speaks.
 
-## Step 2. Approve the faces and the voices
+## Step 3. Approve the faces and the voices
 Claude tells you when the page `ads/[ad name]/cast.html` is ready. Double-click it. It opens in your browser.
 
 - [ ] Look at each face: age, body, hair and clothes
@@ -58,13 +62,13 @@ Then Claude lists them in the same message and gives you one command:
 The claims in approved EverWell scripts are already cleared with the brand. **Is a claim new, or does it look wrong?** Don't type the
 code. Ask the team lead first. The studio makes no clip until the claims are confirmed.
 
-## Step 3. Wait
+## Step 4. Wait
 Claude makes all the clips at the same time. Then it checks every one, fixes what is wrong, puts the ad together, and watches it
 again. Keep the computer on and awake. You don't have to do anything.
 
 **You should see:** a message that the ad is ready, what Claude fixed, and anything it could not fix.
 
-## Step 4. Watch the ad
+## Step 5. Watch the ad
 It is in `ads/[ad name]/final`. Watch it once with sound and once looking only at the picture:
 
 - [ ] Every word of the script is there and said correctly
@@ -89,7 +93,7 @@ first few videos matters most:
 Claude notes the important points in its own words (never your messages), remembers what it had to fix, and turns both into lessons. It reads them before your next ad, so each ad
 should need fewer fixes than the last one.
 
-## Step 5. Get your captions
+## Step 6. Get your captions
 **No other changes?** Send: *"Add the captions."*
 
 **Want to trim or add music yourself first?** Use CapCut or another app. The separate clips are in `ads/[ad name]/clips`. Don't add captions
@@ -99,7 +103,7 @@ Claude saves a new video with `- captions` in its name. Watch it once and check 
 
 Need 1080p? Ask **before** the captions: *"Upscale the ad to 1080p, then add the captions."* This costs credits.
 
-## Step 6. Finish
+## Step 7. Finish
 1. Save the final video to your Google Drive.
 2. Tell Claude: *"The ad is finished and saved. Save what you learned and clean up."*
 3. Claude writes down the lessons, then shows what it will delete and asks first. Say yes once your video is safely in Drive.

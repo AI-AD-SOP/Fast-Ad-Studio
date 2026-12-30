@@ -7,7 +7,7 @@ import difflib
 import re
 import time
 
-from . import ROOT, Stop
+from . import ROOT, Stop, swap
 
 MEMORY = ROOT / "memory"
 AGAIN = re.compile(r" \(came up (\d+) times\)$")
@@ -93,7 +93,7 @@ def lesson(ad, text, part):
             new = old.rstrip("\n") + f"\n- {text}\n"
     tmp = f.with_name(f.name + ".tmp")
     tmp.write_text(new, encoding="utf-8", newline="\n")
-    tmp.replace(f)
+    swap(tmp, f)
     ad.state["lessons"].append(text)
     ad.save()
     return said

@@ -1,5 +1,6 @@
 """Everything that protects money, the script and the voices. No internet, no credits: python -m unittest discover -s tests"""
 import copy
+import os
 import json
 import shutil
 import tempfile
@@ -37,12 +38,12 @@ class Case(unittest.TestCase):
 
     def cast(self, ad=None):
         ad = ad or self.ad()
+        make.choose_model(ad, "seedance")
         make.voices(ad, self.api)
         make.choose_voice(ad, "ANNA", "Bella")
         make.choose_voice(ad, "DAN", "Brian")
         make.pictures(ad, self.api)
         make.lock_cast(ad)
-        make.choose_model(ad, "seedance")
         return ad
 
     def errors(self, change):
@@ -113,6 +114,10 @@ class Frozen(unittest.TestCase):
 class VoicesFirst(Case):
     def test_no_clip_without_a_locked_voice(self):
         ad = self.ad()
+        with self.assertRaisesRegex(Stop, "suggest a video model"):       # nothing at all is paid for before that answer
+            make.pictures(ad, self.api)
+        self.assertEqual(self.api.creates, [])
+        make.choose_model(ad, "seedance")
         make.pictures(ad, self.api)
         n = len(self.api.creates)
         with self.assertRaisesRegex(Stop, "ANNA has no chosen voice"):
@@ -455,6 +460,23 @@ class Learning(Case):
         make.clips(ad, self.api)
         make.clips(ad, self.api, only=["02"], again=True, note="the pouch was missing")
         self.assertEqual(learn.fixes(ad), ["clip 02: made again: the pouch was missing"])
+
+
+class Saving(Case):
+    def test_a_file_held_for_a_moment_is_saved_anyway(self):
+        real, tries = os.replace, []
+
+        def held(a, b):
+            tries.append(1)
+            if len(tries) < 3:
+                raise PermissionError("Access is denied")
+            real(a, b)
+        with mock.patch("fast.os.replace", held):
+            write(self.tmp / "x.json", {"a": 1})
+        self.assertEqual(read(self.tmp / "x.json"), {"a": 1})
+        with mock.patch("fast.os.replace", side_effect=PermissionError("Access is denied")), mock.patch("fast.time.sleep"), self.assertRaises(PermissionError):
+            write(self.tmp / "x.json", {"a": 2})                 # held for good: says so, and the old file is whole
+        self.assertEqual(read(self.tmp / "x.json"), {"a": 1})
 
 
 class Commands(Case):

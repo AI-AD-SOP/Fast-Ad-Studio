@@ -15,7 +15,7 @@ Those two guides are all you need. The other files and folders are for Claude.
 - A **Revana account** with credits, and its API key
 
 ## Good to know
-- **You stop only twice:** to approve the faces and voices, and to watch the finished ad.
+- **You stop only three times:** to approve the video model, to approve the faces and voices, and to watch the finished ad.
 - **Every character's voice is chosen before any clip is made.** The studio refuses to make clips until then.
 - **Give Claude feedback, especially on your first few videos.** It is the most important part:
   [how to do it](GUIDE_2_MAKE_AN_AD.md#teach-claude-your-style).
