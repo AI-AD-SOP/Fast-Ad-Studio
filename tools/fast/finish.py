@@ -1,7 +1,6 @@
 """Putting the ad together, checking the whole of it, captions, the 1080p version, and cleaning up."""
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -31,15 +30,16 @@ def assemble(ad, music=None):
         secs = p["seconds"]
         g.append(f"[{n}:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={fps},setsar=1,"
                  f"tpad=stop_mode=clone:stop_duration=0.1,trim=0:{secs:.4f},setpts=PTS-STARTPTS[v{n}]")
-        src = f"[{n}:a]" if p["sound"] else "anullsrc=r=48000:cl=stereo,"
-        g.append(f"{src}aformat=sample_rates=48000:channel_layouts=stereo,volume={gain:.2f}dB,apad,atrim=0:{secs:.4f},"
+        src = f"[{n}:a]" if p["sound"] else f"anullsrc=r=48000:cl=stereo:d={secs + 0.1:.4f},"
+        g.append(f"{src}aformat=sample_rates=48000:channel_layouts=stereo,volume={gain:.2f}dB,apad=whole_dur={secs + 0.1:.4f},atrim=0:{secs:.4f},"
                  f"asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={secs - 0.015:.4f}:d=0.015[a{n}]")
         joins.append({"clip": ids[n], "start": round(at, 3), "seconds": round(secs, 3)})
         at += secs
     g.append("".join(f"[v{n}][a{n}]" for n in range(len(files))) + f"concat=n={len(files)}:v=1:a=1[v][voice]")
     inputs = [x for f in files for x in ("-i", f)]
     if music:
-        inputs += ["-stream_loop", "-1", "-i", plan.find(ad, music)]
+        tune = plan.find(ad, music)                 # repeated just often enough to cover the ad
+        inputs += ["-stream_loop", int(at / max(media.probe(tune)["seconds"], 1)), "-i", tune]
         g.append(f"[{len(files)}:a]aformat=sample_rates=48000:channel_layouts=stereo,loudnorm=I={LOUD - 20}:TP=-3,aresample=48000,"
                  f"atrim=0:{at:.4f},afade=t=out:st={max(at - 1.5, 0):.3f}:d=1.5[m];[voice][m]amix=inputs=2:duration=first:normalize=0,"
                  "alimiter=limit=0.89:level=0[a]")
@@ -64,8 +64,8 @@ def check_ad(ad):
     diffs, _ = listen.compare([(x["id"], x["text"]) for x in ad.plan["script"]], heard)
     look = [f"{d['at']:.1f}s words: script {d['script']!r}, heard {d['heard']!r}" for d in diffs]
     look += [f"{a[1]:.1f}s: {b[0] - a[1]:.1f} s without speech" for a, b in zip(heard, heard[1:]) if b[0] - a[1] > 2.0]
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(out), "-vf", "blackdetect=d=0.1:pix_th=0.06,freezedetect=n=0.001:d=0.7",
-                              "-an", "-f", "null", "-"], capture_output=True)
+    r = media.call(["ffmpeg", "-hide_banner", "-nostdin", "-i", out, "-vf", "blackdetect=d=0.1:pix_th=0.06,freezedetect=n=0.001:d=0.7",
+                    "-an", "-f", "null", "-"])
     err = r.stderr.decode(errors="replace")
     look += [f"{float(x):.1f}s: black picture" for x in re.findall(r"black_start:([\d.]+)", err)]
     look += [f"{float(x):.1f}s: the picture stands still" for x in re.findall(r"freeze_start: ([\d.]+)", err)]
@@ -183,9 +183,9 @@ def captions(ad, source=None):
     (work / "captions.ass").write_text(ass, encoding="utf-8")
     out = src.with_name(src.stem + " - captions.mp4") if source else final_file(ad, "captions")
     # run inside the folder: FFmpeg can't take C:\ paths in this filter
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", "-i", str(src.resolve()), "-vf", "ass=captions.ass",
-                        "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags",
-                        "+faststart", str(out.resolve())], cwd=work, capture_output=True)
+    r = media.call(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", "-i", src.resolve(), "-vf", "ass=captions.ass",
+                    "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags",
+                    "+faststart", out.resolve()], cwd=work)
     if r.returncode:
         raise Stop("captions failed: " + r.stderr.decode(errors="replace")[-300:])
     return out, guessed

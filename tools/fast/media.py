@@ -8,8 +8,19 @@ from . import Stop
 FONTS = ("C:/Windows/Fonts/arial.ttf", "/System/Library/Fonts/Helvetica.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
 
 
+LIMIT = 1200       # seconds; the longest real step (captions on a long 1080p ad) takes a few minutes
+
+
+def call(args, **more):
+    """Run a program; one that freezes is stopped, so the studio never waits forever."""
+    try:
+        return subprocess.run([str(a) for a in args], capture_output=True, stdin=subprocess.DEVNULL, timeout=LIMIT, **more)
+    except subprocess.TimeoutExpired:
+        raise Stop(f"{args[0]} froze and was stopped after {LIMIT // 60} minutes. Nothing was lost: run the same command again.") from None
+
+
 def run(args, binary=False):
-    r = subprocess.run([str(a) for a in args], capture_output=True, stdin=subprocess.DEVNULL)
+    r = call(args)
     if r.returncode:
         raise Stop(f"{args[0]} failed: {r.stderr.decode(errors='replace')[-400:]}")
     return r.stdout if binary else r.stdout.decode(errors="replace")
@@ -42,15 +53,13 @@ def sound(path, start=None, end=None, rate=16000):
 def cuts(path, threshold=0.25):
     """Seconds where the picture changes hard (a new shot)."""
     import re
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-vf", f"select='gt(scene,{threshold})',showinfo",
-                        "-an", "-f", "null", "-"], capture_output=True, stdin=subprocess.DEVNULL)
+    r = call(["ffmpeg", "-hide_banner", "-nostdin", "-i", path, "-vf", f"select='gt(scene,{threshold})',showinfo", "-an", "-f", "null", "-"])
     return [round(float(x), 2) for x in re.findall(r"pts_time:([\d.]+)", r.stderr.decode(errors="replace"))]
 
 
 def loudness(path):
     import re
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), "-vn", "-af", "ebur128", "-f", "null", "-"],
-                       capture_output=True, stdin=subprocess.DEVNULL)
+    r = call(["ffmpeg", "-hide_banner", "-nostdin", "-i", path, "-vn", "-af", "ebur128", "-f", "null", "-"])
     got = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr.decode(errors="replace"))
     return float(got[-1]) if got else None
 

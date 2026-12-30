@@ -103,6 +103,12 @@ class Words(unittest.TestCase):
         self.assertEqual(listen.compare([("a", "90 days")], [[0, 1, "ninety", 1], [1, 2, "days", 1]])[0], [])
 
 
+class Frozen(unittest.TestCase):
+    def test_a_frozen_program_is_stopped(self):
+        with mock.patch.object(media, "LIMIT", 1), self.assertRaisesRegex(Stop, "froze"):
+            media.run([sys.executable, "-c", "import time; time.sleep(30)"])
+
+
 class VoicesFirst(Case):
     def test_no_clip_without_a_locked_voice(self):
         ad = self.ad()
@@ -256,7 +262,13 @@ class Finishing(Case):
             check.mark_passed(ad, "01", "ok")
         for c in ("01", "02"):
             check.mark_passed(ad, c, "faces, hands, glasses, room, words and voices all fine")
-        out = finish.assemble(ad)
+        tune = ad.dir / "inputs" / "tune.wav"                           # shorter than the ad, so it has to repeat
+        tune.parent.mkdir(exist_ok=True)
+        ff("-f", "lavfi", "-i", "sine=f=500:d=4", tune)
+        with mock.patch.object(plan, "ROOT", self.tmp.resolve()):                  # the throwaway ad lives outside the project folder
+            out = finish.assemble(ad, "inputs/tune.wav")
+        quiet = media.sound(out, media.probe(out)["seconds"] - 3, media.probe(out)["seconds"] - 2)
+        self.assertGreater(float(abs(quiet).max()), 0)
         want = sum(media.probe(ad.clip_file(c))["seconds"] for c in ("01", "02"))
         self.assertAlmostEqual(media.probe(out)["seconds"], want, delta=0.15)
         fix.trim(ad, "01", 0, 5)
@@ -278,7 +290,10 @@ class Finishing(Case):
         self.assertAlmostEqual(media.probe(ad.clip_file("01"))["seconds"], before, delta=0.1)
         wav = ad.dir / "new.wav"
         ff("-f", "lavfi", "-i", "sine=f=900:d=1", wav)
+        frames = lambda: media.run(["ffmpeg", "-v", "error", "-i", ad.clip_file("01"), "-map", "0:v", "-f", "md5", "-"])
+        same = frames()
         fix.sound(ad, "01", wav, 1.0, 2.0)
+        self.assertEqual(frames(), same)                                # a sound fix never touches the picture
         self.assertAlmostEqual(media.probe(ad.clip_file("01"))["seconds"], before, delta=0.1)
         self.assertEqual(ad.state["clips"]["01"]["current"], 4)
         fix.back(ad, "01", 1)

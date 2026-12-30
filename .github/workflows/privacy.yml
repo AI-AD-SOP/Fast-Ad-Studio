@@ -14,4 +14,12 @@ jobs:
           persist-credentials: false
       - run: python3 tools/guard.py all
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg python3-numpy fonts-dejavu
-      - run: PYTHONPATH=tools python3 -m unittest discover -s tests -v
+      - name: Tests, side by side
+        working-directory: tests
+        run: |
+          pids=""
+          for group in test_guard "test_studio.Finishing test_studio.Commands test_studio.Frozen" "test_studio.Money test_studio.Net" \
+                       "test_studio.VoicesFirst test_studio.Plan test_studio.Words"; do
+            PYTHONPATH=../tools timeout 240 python3 -m unittest -v $group & pids="$pids $!"
+          done
+          bad=0; for p in $pids; do wait $p || bad=1; done; exit $bad

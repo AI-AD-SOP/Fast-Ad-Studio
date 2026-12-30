@@ -14,7 +14,7 @@ ENCODE = ["-c:v", "libx264", "-crf", "11", "-preset", "medium", "-pix_fmt", "yuv
 
 def splice(base, part, out, start, end, part_start=0.0, part_end=None, picture=True, sound=True):
     """Put a piece of `part` in place of base[start:end]. With only the picture or only the sound, the length stays the same.
-    shortcut: the whole clip is encoded again at very high quality; cut on keyframes if many fixes on one clip ever show."""
+    shortcut: when the picture changes, the whole clip is encoded again at very high quality; cut on keyframes if many fixes on one clip ever show."""
     b, p = media.probe(base), media.probe(part)
     part_end = p["seconds"] if part_end is None else min(part_end, p["seconds"])
     if not 0 <= start < end <= b["seconds"] + 0.05 or part_end <= part_start:
@@ -39,14 +39,20 @@ def splice(base, part, out, start, end, part_start=0.0, part_end=None, picture=T
         long = (part_end - part_start) if picture else (end - start)
         if start > 0.01:
             g.append(f"[0:a]atrim=0:{start:.4f},asetpts=PTS-STARTPTS,{form},afade=t=out:st={max(start - 0.012, 0):.4f}:d=0.012[a0]"); a.append("[a0]")
-        g.append(f"[1:a]atrim={part_start:.4f}:{part_end:.4f},asetpts=PTS-STARTPTS,{form},apad,atrim=0:{long:.4f},"
+        g.append(f"[1:a]atrim={part_start:.4f}:{part_end:.4f},asetpts=PTS-STARTPTS,{form},apad=whole_dur={long + 0.1:.4f},atrim=0:{long:.4f},"
                  f"afade=t=in:d=0.012,afade=t=out:st={max(long - 0.012, 0):.4f}:d=0.012[a1]"); a.append("[a1]")
         if last:
             g.append(f"[0:a]atrim={end:.4f},asetpts=PTS-STARTPTS,{form},afade=t=in:d=0.012[a2]"); a.append("[a2]")
         g.append("".join(a) + f"concat=n={len(a)}:v=0:a=1[a]")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
+    if not picture:                                     # two steps: in one, FFmpeg 8.0 freezes; and the picture stays untouched
+        with tempfile.TemporaryDirectory() as tmp:
+            wav = Path(tmp) / "sound.wav"
+            media.ff("-i", base, "-i", part, "-filter_complex", ";".join(g), "-map", "[a]", "-c:a", "pcm_s16le", wav)
+            media.ff("-i", base, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out)
+        return
     keep_sound = [] if sound else (["-map", "0:a"] if b["sound"] else [])
-    media.ff("-i", base, "-i", part, "-filter_complex", ";".join(g), "-map", "[v]" if picture else "0:v",
+    media.ff("-i", base, "-i", part, "-filter_complex", ";".join(g), "-map", "[v]",
              *(["-map", "[a]"] if sound else keep_sound), *ENCODE, *(["-c:a", "copy"] if not sound and b["sound"] else []), out)
 
 
