@@ -1,11 +1,11 @@
-"""The studio's commands. Claude runs them; the person only runs `studio set-key`."""
+"""The studio's commands. Claude runs them; the person only runs `studio set-key` and `studio claims clear-all`."""
 import argparse
 import getpass
 import os
 import re
 import sys
 
-from . import ROOT, Stop, check, finish, fix, listen, make, media, plan, read, write
+from . import ROOT, Stop, check, claims, finish, fix, learn, listen, make, media, plan, read, write
 from .jobs import unfinished
 from .plan import Ad
 from .revana import KEY, Revana, load_key
@@ -20,9 +20,14 @@ def new(name):
     if d.exists():
         raise Stop(f"The ad {name} already exists")
     d.mkdir(parents=True)
-    write(d / "ad.json", {**read(EXAMPLE), "people": {}, "places": {}, "things": {}, "script": [], "clips": []})
+    ad = {**read(EXAMPLE), "people": {}, "places": {}, "things": {}, "script": [], "clips": []}
+    del ad["claims"]                                     # Claude has to decide this for every script; an empty list would mean "none"
+    write(d / "ad.json", ad)
     (d / "script.txt").write_text("", encoding="utf-8")
     print(f"Made ads/{name}. Next: save the approved script in script.txt word for word, and write ad.json like {EXAMPLE.name}.")
+    print("Read first: memory/lessons.md" + (" and memory/my-style.md (what this editor likes)" if (learn.MEMORY / "my-style.md").is_file() else ""))
+    for x in learn.repeated()[:10]:
+        print("  keeps happening:", x)
 
 
 def set_key():
@@ -74,7 +79,9 @@ def ready():
 
 def status(ad):
     errors, warnings = plan.problems(ad)
-    print(f"{ad.name}: ${ad.spent():.2f} spent")
+    for f in learn.open_feedback(ad):
+        print(f"  STILL TO CHANGE ({f['id']}): {f['text']}")
+    print(f"{ad.name}: ${ad.spent():.2f} spent; video model: {ad.state['model'] or 'not agreed yet'}")
     for x in errors:
         print("  FIX IN THE PLAN:", x)
     for x in warnings:
@@ -96,8 +103,12 @@ def status(ad):
         print(f"  next: studio check {ad.name}, look, fix, then studio pass for: {', '.join(unpassed)}")
     elif not finish.final_file(ad).is_file():
         print(f"  next: studio assemble {ad.name}")
+    elif not learn.closed(ad):
+        print(f"  the ad is assembled: check it, show it to the person, then captions.\n  when they say it is finished and saved: studio learned {ad.name}")
+    elif finish.leftovers(ad):
+        print(f"  last step, the cleanup: studio clean {ad.name}   (show the list, ask, then add --yes)")
     else:
-        print("  the ad is assembled: check it, show it to the person, then captions")
+        print("  finished and cleaned up")
 
 
 def show(found):
@@ -127,6 +138,8 @@ def build():
     cmd("set-key", "save your Revana key (you run this yourself)")
     cmd("new", "start an ad", "ad")
     cmd("status", "where the ad is and what comes next (free)", "ad")
+    cmd("model", "lock the video model the person agreed to (free)", "ad", ("model", {"choices": list(read(ROOT / "config" / "settings.json")["video"])}))
+    cmd("claims", "status: list the health claims. clear-all: confirm them (you run this yourself)", ("what", {"choices": ["status", "clear-all"]}), "ad")
     cmd("prompt", "show exactly what the video model will be told (free)", "ad", "clip")
     cmd("voices", "make voice options for every speaking person", "ad", ("--who", {}), price)
     cmd("choose-voice", "lock one voice for a person (free)", "ad", "who", "voice")
@@ -151,6 +164,11 @@ def build():
     cmd("check-ad", "check the whole ad (free)", "ad")
     cmd("captions", "burn in the captions (free)", "ad", ("--video", {}))
     cmd("upscale", "make the 1080p version", "ad", price)
+    cmd("feedback", "save what must change, in short neutral words, before fixing it (free)", "ad", "point")
+    cmd("answered", "what was done about one piece of feedback (free)", "ad", "id", "how")
+    cmd("lesson", "save a lesson; one that is known already is counted (free)", "ad", "text",
+        ("--part", {"required": True, "help": "a heading of memory/lessons.md, or: my style, this ad"}))
+    cmd("learned", "every fix and all feedback of this ad; closes the learning when lessons are saved (free)", "ad", ("--nothing-new", {"default": ""}))
     cmd("clean", "list the leftover files; with --yes delete them", "ad", ("--yes", {"action": "store_true"}))
     return ap
 
@@ -177,6 +195,16 @@ def run(o):
     ad = Ad(o.ad)
     if c == "status":
         status(ad)
+    elif c == "model":
+        make.choose_model(ad, o.model)
+        print(f"{o.model} makes every clip of {ad.name}.")
+    elif c == "claims" and o.what == "clear-all":
+        claims.clear_all(ad)
+    elif c == "claims":
+        errors, warnings = claims.problems(ad)
+        for x in [*errors, *warnings, *([] if errors else claims.listing(ad))]:
+            print("  " + x)
+        errors or print("cleared" if claims.cleared(ad) else "NOT cleared: the person runs claims clear-all " + ad.name)
     elif c == "prompt":
         print(plan.prompt(ad, ad.clip(o.clip)))
     elif c == "voices":
@@ -192,7 +220,7 @@ def run(o):
         print(make.cast_page(ad))
     elif c == "lock-cast":
         make.lock_cast(ad)
-        print("The cast is locked. Clips can be made now.")
+        print("The cast is locked.")
     elif c == "clips":
         make.clips(ad, only=o.clips, dry=o.price)
     elif c == "resume":
@@ -250,6 +278,20 @@ def run(o):
             print("Not heard, so their time is a guess; look there: " + ", ".join(guessed))
     elif c == "upscale":
         print(finish.upscale(ad, dry=o.price) or "")
+    elif c == "feedback":
+        print(f"Saved as {learn.feedback(ad, o.point)}. After fixing it: studio answered {ad.name} {ad.state['feedback'][-1]['id']} \"what was done\"")
+    elif c == "answered":
+        learn.answer(ad, o.id, o.how)
+        print(f"{o.id} is answered. Is it true for more than this moment? Then save it: studio lesson")
+    elif c == "lesson":
+        print(learn.lesson(ad, o.text, o.part))
+    elif c == "learned":
+        for x in learn.fixes(ad):
+            print("  fixed:", x)
+        for f in ad.state["feedback"]:
+            print(f"  {f['id']}: {f['text']}  ->  {f['answer'] or 'NOT ANSWERED'}")
+        learn.close(ad, o.nothing_new)
+        print(f"The learning of {ad.name} is closed: {len(ad.state['lessons'])} lessons.")
     elif c == "clean":
         files, size = finish.clean(ad, o.yes)
         for f in files:

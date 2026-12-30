@@ -6,20 +6,30 @@ To make ads you only need the guides: set up your computer once ([Windows](GUIDE
 ## Rules
 1. **Keys stay private.** Never put one in the chat, a screenshot or GitHub.
 2. **Finish the script first.** If a line must change later, get a new final script.
-3. **Health claims:** use only the approved script. Never ask for visuals that promise a medical result. Is a claim new, or does it look wrong?
-   Ask the team lead first.
+3. **Health claims:** use only the approved script. Never ask for visuals that promise a medical result. The claims in approved EverWell
+   scripts are already cleared with the brand: Claude gives you one command to confirm them. Is one new, or does it look wrong? Ask the
+   team lead first.
 4. **Faces and voices first.** Pick one voice per character and approve the faces before any clip is made.
 5. **One ad per chat, one chat at a time.** It also saves your Claude usage.
 6. **EverWell work only.** Don't use the team's Claude for personal projects or other clients.
 7. **Don't share your Claude login** with anyone.
 8. **All video is made through Revana,** with this studio's own commands.
 
+## Which video model
+| Model | Use it for | Makes | 30 seconds cost about |
+|---|---|---|---|
+| **Seedance** | Dramas and everything else | 480p | $2.70 |
+| **Muse** | AI UGC and founder ads. Not dramas yet: it needs more testing there. | 720p | $1.50 |
+
+One ad uses one model from start to end. The final video can be upscaled to 1080p either way.
+
 ## Cost
 Prices from December 2026, paid from your Revana credits:
 
 | What | About |
 |---|---|
-| Video, 480p | $0.09 per second, so $16 for a 3-minute ad without fixes |
+| Video with Seedance | $0.09 per second, so $16 for a 3-minute ad without fixes |
+| Video with Muse | $0.05 per second, so $9 for a 3-minute ad without fixes |
 | A picture of a person, room or object | $0.04 |
 | A voice to choose from | $0.04 |
 | Making one shot again | $0.40 to $0.70 |
@@ -32,16 +42,27 @@ stops when an ad would go over its limit of **$75**. You can change that: *"The 
 Scripts, faces, voices and videos stay in the `ads` folder on your computer. They are not uploaded to GitHub. Making a clip sends its pictures,
 voice samples and lines to Revana. Your key is in a file called `.env` on your computer; don't open, copy or send it.
 
+## If something goes wrong
+Each guide ends with a help table. Also:
+
+| What you see | What to do |
+|---|---|
+| Claude stops because of a health claim | Run `.\studio.cmd claims clear-all [ad name]` in PowerShell (Mac: `bash studio.sh claims clear-all [ad name]`), read the list, and type the code it shows. Then send Claude: *"continue"*. |
+| You can't download a video from Atria | Send Claude the Atria link. It tries to get the video itself, and tells you if it can't. |
+| The Revana key is missing or refused | Repeat Guide 1, Step 5. |
+| The Revana balance is too low | Add credits to your Revana account. |
+
 ## Getting a newer version
 **Your copy never changes by itself.** To get the newest version:
 
 1. Finish the ad you are working on first.
-2. Download the ZIP from GitHub again and unzip it into a **new** folder, for example `Fast-Ad-Studio-2`. Never unzip it over the old folder.
+2. Ask the team lead for the newest ZIP and unzip it into a **new** folder, for example `Fast-Ad-Studio-2`. Never unzip it over the old folder.
 3. Do Guide 1 again in the new folder, from Step 3, including your key.
-4. Ask Claude to bring over your own lessons from the old folder's `memory/lessons.md`.
+4. Ask Claude to bring over your own lessons and your style from the old folder's `memory` folder.
 5. Keep the old folder. Your earlier ads live there.
 
-Don't upload changes to GitHub. If one would help everyone, tell the team lead.
+You can change your own copy: ask Claude. Nobody else's copy changes, and nothing you change reaches GitHub. If a change would help everyone,
+tell the team lead.
 
 ---
 

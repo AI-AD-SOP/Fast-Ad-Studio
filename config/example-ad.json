@@ -43,6 +43,8 @@
   {"id": "L2", "who": "DAN", "text": "We need to talk."},
   {"id": "L3", "who": "ANNA LATER", "text": "That was a year ago. Look at us now."}
  ],
+ "claims": [],
+ "_claims": "Every line with a health or product claim, for example: {\"id\": \"C1\", \"line\": \"L7\", \"about\": \"supports healthy circulation\"}. Write [] only when the script really makes none. A claim nobody may use gets \"prohibited\": true.",
  "clips": [
   {
    "id": "01", "seconds": 10,

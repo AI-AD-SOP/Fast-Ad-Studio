@@ -168,16 +168,27 @@ def cast_page(ad):
 def lock_cast(ad):
     """Run only after the person said yes in the chat to the faces AND the voices."""
     ad.state["cast"] = None
-    left = [x for x in plan.not_ready(ad) if "has not approved" not in x]
+    left = [x for x in plan.not_ready(ad) if not any(y in x for y in ("has not approved", plan.MODEL_OPEN, plan.CLAIMS_OPEN))]
     if left:
         raise Stop("Not ready to approve yet:\n  " + "\n  ".join(left))
     ad.state["cast"] = {"fingerprint": plan.cast_fingerprint(ad), "at": time.strftime("%Y-%m-%d %H:%M")}
     ad.save()
 
 
+def choose_model(ad, name):
+    """Run only after the person agreed to this video model in the chat, or named it themselves."""
+    known = settings()["video"]
+    if name not in known:
+        raise Stop(f"The video models are: {', '.join(known)}")
+    if ad.state["model"] not in (None, name) and any(j["kind"] in ("clip", "shot", "edit") and j["status"] != "failed" for j in ad.state["jobs"].values()):
+        raise Stop(f"This ad already has clips made with {ad.state['model']}; two models in one ad look different. Start a new ad to use {name}.")
+    ad.state["model"] = name
+    ad.save()
+
+
 # ------------------------------------------------------------------ clips
 def clip_request(ad, shop, c, only_shot=None, note=""):
-    cfg = shop.cfg["video"]
+    cfg = shop.video()
     pics, speakers = plan.references(ad, c, only_shot)
     inp = {"prompt": plan.prompt(ad, c, only_shot) + (f"IMPORTANT: {note}\n" if note else ""), "resolution": cfg["resolution"],
            "duration": c["seconds"] if only_shot is None else plan.shot_seconds(ad, c, only_shot),
@@ -190,7 +201,7 @@ def clip_request(ad, shop, c, only_shot=None, note=""):
     part = "" if only_shot is None else f" shot {only_shot}"
     name = f"clips/{c['id']}-v{n}.mp4" if only_shot is None else f"clips/parts/{c['id']}-v{n}-shot{only_shot}.mp4"
     return {"kind": "clip" if only_shot is None else "shot", "what": f"clip {c['id']}{part}", "file": name,
-            "target": {"clip": c["id"], "version": n, "shot": only_shot}, "body": {"model": cfg["model"], "input": inp}}
+            "target": {"clip": c["id"], "version": n, "shot": only_shot, "note": note}, "body": {"model": cfg["model"], "input": inp}}
 
 
 def next_version(ad, cid):
@@ -223,7 +234,7 @@ def placed(ad, job):
         from . import fix
         fix.place(ad, job)
     else:
-        add_version(ad, t["clip"], t["version"], job["file"], "new take" if t["version"] > 1 else "first take")
+        add_version(ad, t["clip"], t["version"], job["file"], ("made again" + (f": {t['note']}" if t.get("note") else "")) if t["version"] > 1 else "first take")
 
 
 def add_version(ad, cid, n, file, why):

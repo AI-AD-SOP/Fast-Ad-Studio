@@ -5,6 +5,8 @@ import zlib
 import subprocess
 import threading
 
+VIDEO = ("seedance-2.5", "muse-video-2.0")
+
 
 def ff(*a):
     subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)
@@ -19,7 +21,7 @@ class FakeRevana:
 
     def price(self, body):
         i = body["input"]
-        if body["model"] == "seedance-2.5":
+        if body["model"] in VIDEO:
             return round((10 if "video_url" in i else i["duration"]) * 0.09, 4)
         return 0.04
 
@@ -59,7 +61,7 @@ class FakeRevana:
         real = self.clips.get(dest.name)
         if real:
             shutil.copyfile(real, dest)
-        elif body["model"] == "seedance-2.5":
+        elif body["model"] in VIDEO:
             secs = i.get("duration", 5)
             ff("-f", "lavfi", "-i", f"testsrc2=s=240x426:r=24:d={secs}", "-f", "lavfi", "-i", f"sine=f=300:d={secs}", "-c:v", "libx264",
                "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", dest)

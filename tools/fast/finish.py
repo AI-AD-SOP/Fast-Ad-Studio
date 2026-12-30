@@ -3,9 +3,10 @@ import re
 import shutil
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
-from . import Stop, check, listen, media, plan, write
+from . import Stop, check, learn, listen, media, plan, write
 from .jobs import Shop, settings, unfinished
 
 LOUD = -15.0            # every clip is brought to this level (LUFS), so no clip is louder than the next
@@ -232,7 +233,7 @@ def upscale(ad, api=None, dry=False):
 def leftovers(ad):
     """Everything in the ad's folder that is not needed any more. Kept: the plan, the script, the record, the finished videos,
     the clips that are in the ad, the pictures and the locked voices."""
-    keep = {ad.dir / n for n in ("ad.json", "script.txt", "state.json", "cast.html", "lessons.md")}
+    keep = {ad.dir / n for n in ("ad.json", "script.txt", "state.json", "cast.html", "lessons.md", "claims-confirmation.md")}
     keep |= {ad.dir / v["file"] for v in ad.state["voices"].values()} | {ad.dir / p["file"] for p in ad.state["pictures"].values()}
     keep |= {ad.dir / x["versions"][str(x["current"])]["file"] for x in ad.state["clips"].values()}
     keep |= {f for f in (ad.dir / "final").glob("*") if f.suffix == ".mp4"}
@@ -248,6 +249,9 @@ def clean(ad, really=False):
             raise Stop(f"Some requests are not finished. First run: studio resume {ad.name}")
         if not final_file(ad).is_file():
             raise Stop("There is no finished ad yet; cleaning up comes last")
+        if not learn.closed(ad):
+            raise Stop(f"First save what this ad taught: studio learned {ad.name}")
+        learned = learn.fixes(ad)
         for f in files:
             f.unlink()
         for x in ad.state["clips"].values():
@@ -255,5 +259,7 @@ def clean(ad, really=False):
         for d in sorted((d for d in ad.dir.rglob("*") if d.is_dir()), key=lambda d: -len(d.parts)):
             if not any(d.iterdir()):
                 shutil.rmtree(d)
+        ad.state["fixed_before"] = []                      # the old versions go; what was fixed stays known, each fix once
+        ad.state["fixed_before"] = list((Counter(learned) - Counter(learn.fixes(ad))).elements())
         ad.save()
     return files, size

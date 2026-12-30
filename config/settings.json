@@ -2,7 +2,10 @@
  "_comment": "Safe to change. limit_usd_per_ad: the studio stops before an ad costs more than this. Claude changes it only when the person says so.",
  "limit_usd_per_ad": 75,
  "at_once": 12,
- "video": {"model": "seedance-2.5", "resolution": "480p", "aspect_ratio": "9:16"},
+ "video": {
+  "seedance": {"model": "seedance-2.5", "resolution": "480p", "aspect_ratio": "9:16", "most_pictures": 30},
+  "muse": {"model": "muse-video-2.0", "resolution": "720p", "aspect_ratio": "9:16", "most_pictures": 10}
+ },
  "picture": {"model": "nano-banana-pro", "resolution": "2K"},
  "speech": {"model": "elevenlabs-v4"},
  "same_voice_score": 0.4,

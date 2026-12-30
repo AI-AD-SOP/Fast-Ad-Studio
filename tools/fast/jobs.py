@@ -45,6 +45,12 @@ class Shop:
         with ThreadPoolExecutor(6) as pool:
             return list(pool.map(self.link, paths))
 
+    def video(self):
+        """The video model the person agreed to for this ad."""
+        if not self.ad.state["model"]:
+            raise Stop("The video model is not agreed yet")
+        return self.cfg["video"][self.ad.state["model"]]
+
     # ---- money
     def committed(self):
         """What this ad has cost, plus the most that unfinished requests can still cost."""

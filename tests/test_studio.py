@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fake import FakeRevana, ff  # noqa: E402
-from fast import ROOT, Stop, check, cli, finish, fix, jobs, listen, make, media, plan, read, revana, say, write  # noqa: E402
+from fast import ROOT, Stop, check, claims, cli, finish, fix, jobs, learn, listen, make, media, plan, read, revana, say, write  # noqa: E402
 
 
 class Case(unittest.TestCase):
@@ -42,6 +42,7 @@ class Case(unittest.TestCase):
         make.choose_voice(ad, "DAN", "Brian")
         make.pictures(ad, self.api)
         make.lock_cast(ad)
+        make.choose_model(ad, "seedance")
         return ad
 
     def errors(self, change):
@@ -154,6 +155,67 @@ class VoicesFirst(Case):
             check.voices(ad, found)
         self.assertEqual(len(found[0]["look_at"]), 1)
         self.assertIn("L2 sounds more like ANNA", found[0]["look_at"][0])
+
+
+class Claims(Case):
+    CLAIM = [{"id": "C1", "line": "L3", "about": "a year of progress"}]
+
+    def confirm(self, answer=lambda text: text.split()[1]):
+        with mock.patch.object(sys, "stdin", mock.Mock(isatty=lambda: True)):
+            claims.clear_all(plan.Ad("demo"), ask=answer)
+
+    def test_no_clip_before_the_person_confirms(self):
+        self.ad(lambda p: p.update(claims=self.CLAIM))
+        self.cast(plan.Ad("demo"))
+        with self.assertRaisesRegex(Stop, "claims are not confirmed"):
+            make.clips(plan.Ad("demo"), self.api)
+        with mock.patch.object(sys, "stdin", mock.Mock(isatty=lambda: False)), self.assertRaisesRegex(Stop, "themselves"):
+            claims.clear_all(plan.Ad("demo"), ask=lambda t: t.split()[1])
+        with self.assertRaisesRegex(Stop, "didn't match"):
+            self.confirm(lambda t: "yes")
+        self.confirm()
+        self.assertEqual(plan.not_ready(plan.Ad("demo")), [])
+        note = (self.tmp / "demo" / "claims-confirmation.md").read_text(encoding="utf-8")
+        self.assertIn("That was a year ago. Look at us now.", note)
+        (self.tmp / "demo" / "script.txt").write_text("ANNA: You're home early. DAN: We need to talk. ANNA: That was a year ago. Look at us now. The end.", encoding="utf-8")
+        self.assertIn("not confirmed", plan.not_ready(plan.Ad("demo"))[0])       # a changed script needs a new yes
+
+    def test_a_change_while_the_window_waits_confirms_nothing(self):
+        self.ad(lambda p: p.update(claims=self.CLAIM))
+
+        def slow(text):
+            self.ad(lambda p: p.update(claims=[{**self.CLAIM[0], "about": "something else"}]))
+            return text.split()[1]
+        with self.assertRaisesRegex(Stop, "changed while"):
+            self.confirm(slow)
+        self.assertIsNone(plan.Ad("demo").state["claims"])
+
+    def test_the_list_itself(self):
+        self.assertIn("claims is missing", self.errors(lambda p: p.pop("claims")))
+        self.assertIn("nothing can clear it", self.errors(lambda p: p.update(claims=[{**self.CLAIM[0], "prohibited": True}])))
+        self.assertIn("id of its script line", self.errors(lambda p: p.update(claims=[{"id": "C1", "line": "L9", "about": "x"}])))
+        (self.tmp / "demo" / "script.txt").write_text("You're home early. It lowers blood pressure. That was a year ago. Look at us now.", encoding="utf-8")
+        ad = self.ad(lambda p: p["script"][1].update(text="It lowers blood pressure."))
+        self.assertIn("line L2 sounds like a health claim", " ".join(plan.problems(ad)[1]))
+
+
+class Model(Case):
+    def test_the_person_picks_the_model_first(self):
+        ad = self.cast()
+        ad.state["model"] = None
+        with self.assertRaisesRegex(Stop, "model is not agreed"):
+            make.clips(ad, self.api)
+        make.choose_model(ad, "muse")
+        make.clips(ad, self.api)
+        sent = [b for _, b in self.api.creates if b["model"] == "muse-video-2.0"]
+        self.assertEqual([b["input"]["resolution"] for b in sent], ["720p", "720p"])
+        fix.edit(ad, "01", 1.0, 2.0, "make the mug red", [], self.api)
+        last = self.api.creates[-1][1]
+        self.assertEqual((last["model"], last["task"], "aspect_ratio" in last["input"]), ("muse-video-2.0", "video_edit", False))
+        with self.assertRaisesRegex(Stop, "already has clips"):
+            make.choose_model(ad, "seedance")
+        with mock.patch.object(ad, "clip_things", lambda c: ["reading glasses"] * 9), self.assertRaisesRegex(Stop, "10 is the most"):
+            plan.references(ad, ad.clip("01"))
 
 
 class Money(Case):
@@ -328,12 +390,71 @@ class Finishing(Case):
         final.parent.mkdir()
         shutil.copyfile(ad.clip_file("01"), final)
         listed, _ = finish.clean(ad)
+        with self.assertRaisesRegex(Stop, "what this ad taught"):
+            finish.clean(ad, really=True)
+        learn.close(ad, "only a trim at the start, nothing new")
         self.assertTrue((ad.dir / "clips/01-v1.mp4").is_file())
         finish.clean(ad, really=True)
         self.assertFalse(any(f.exists() for f in listed))
         for f in ("ad.json", "script.txt", "state.json", "my notes.txt", "clips/01-v2.mp4", "clips/02-v1.mp4", "voices/anna-LOCKED.wav", "final/demo.mp4"):
             self.assertTrue((ad.dir / f).is_file(), f)
         self.assertEqual(plan.not_ready(self.ad()), [])
+        self.assertEqual(len(learn.fixes(self.ad())), 1)                 # what was fixed stays known
+
+
+class Learning(Case):
+    def setUp(self):
+        super().setUp()
+        mem = self.tmp / "memory"
+        mem.mkdir()
+        shutil.copyfile(ROOT / "memory" / "lessons.md", mem / "lessons.md")
+        p = mock.patch.object(learn, "MEMORY", mem)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_feedback_has_to_be_answered_and_learned_from(self):
+        ad = self.ad()
+        words = "Clip 02: the jacket turns blue; it has to stay red."
+        with self.assertRaisesRegex(Stop, "Never copy"):
+            learn.feedback(ad, "so I was watching it and " * 10)
+        self.assertEqual(learn.feedback(ad, words), "F1")
+        ad = plan.Ad("demo")                                              # another chat, another day
+        self.assertEqual(learn.open_feedback(ad)[0]["text"], words)
+        with self.assertRaisesRegex(Stop, "Not answered yet"):
+            learn.close(ad)
+        learn.answer(ad, "F1", "picture edit from 12 to 14")
+        with self.assertRaisesRegex(Stop, "no lesson was saved"):
+            learn.close(ad)
+        learn.lesson(ad, "A jacket changes colour after a cut: name its colour in every shot that shows it.", "Writing the shots")
+        learn.close(ad)
+        self.assertTrue(learn.closed(ad))
+        learn.feedback(ad, "Clip 01 needs a slower start")
+        self.assertFalse(learn.closed(ad))
+
+    def test_lessons_go_to_the_right_place_and_repeats_are_counted(self):
+        ad, f = self.ad(), learn.MEMORY / "lessons.md"
+        before = len(learn.bullets(f.read_text(encoding="utf-8")))
+        text = "A jacket changes colour after a cut: name its colour in every shot that shows it."
+        self.assertEqual(learn.lesson(ad, text, "Fixing"), "saved")
+        part = f.read_text(encoding="utf-8").split("## Fixing")[1].split("\n## ")[0]
+        self.assertIn(text, part)
+        self.assertIn("2 times", learn.lesson(ad, "The jacket changes colour after a cut: name its colour in every shot that shows it", "Fixing"))
+        self.assertIn("3 times", learn.lesson(ad, text, "Fixing"))
+        self.assertEqual(len(learn.bullets(f.read_text(encoding="utf-8"))), before + 1)
+        self.assertIn("A jacket changes", learn.repeated()[0])
+        learn.lesson(ad, "Wants faster cuts in the first five seconds of every ad.", "my style")
+        self.assertTrue((learn.MEMORY / "my-style.md").is_file())
+        self.assertNotIn("faster cuts in the first five", f.read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(Stop, "The parts are"):
+            learn.lesson(ad, "Something quite different that belongs to no known part.", "Nonsense")
+        with self.assertRaisesRegex(Stop, "neutral words"):
+            learn.lesson(ad, "Ask somebody.real" + "@" + "mail-example.net about the colour of the jacket first.", "Fixing")
+
+    def test_fixes_are_remembered_with_their_reason(self):
+        ad = self.cast()
+        make.clips(ad, self.api)
+        make.clips(ad, self.api, only=["02"], again=True, note="the pouch was missing")
+        self.assertEqual(learn.fixes(ad), ["clip 02: made again: the pouch was missing"])
 
 
 class Commands(Case):

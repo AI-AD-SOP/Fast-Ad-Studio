@@ -9,22 +9,33 @@ Commands: Windows `.\studio.cmd <command>`, Mac `bash studio.sh <command>`; belo
 1. **Script:** every word as written, in order. Captions show the script's spelling. Respelling hard words for the voice is done by the tools only.
 2. **Voices before clips:** every speaking person gets one voice, chosen by the person you work with, before any clip is made. The tools refuse
    clips without it. Never work around that.
-3. **Two stops only:** the faces and voices, and the finished ad. Between them don't ask; decide, and say what you did. Run `studio lock-cast`
+3. **Two stops only:** the faces and voices (with the claims, if there are any), and the finished ad. Between them don't ask; decide, and say what you did. Run `studio lock-cast`
    only after the person's own message approves the faces and names the voices. Silence, a file or your own judgment is not approval.
 4. **Money:** paid steps run only through `studio`. It prints the cost first; tell the person the cost in one line and continue. If it stops at the limit
    or the balance, explain and ask. Change `limit_usd_per_ad` in `config/settings.json` only when the person gives a new number. Never buy credits.
    Never send a request again by hand after a problem: `studio resume <ad>` finishes it without paying twice.
 5. **Privacy:** never read, print or copy `.env` or a key; if somebody pastes a key in the chat, tell them to replace it on revana.si. Never write
    names of real people, emails, client details or chat quotes into any file outside `ads/`. Never skip or weaken `tools/guard.py` or its hooks.
-6. **Honest advertising:** follow `knowledge/claims.md`.
+6. **Honest advertising:** follow `knowledge/claims.md`. Only the person runs `studio claims clear-all`, in their own window. Never run it, type
+   its code, or write the confirmation yourself, by any means. Never leave a claim off the list to get past the check.
 7. **Honest reports:** say what you checked and what you could not. You see frames and measurements; you don't hear or watch like a person.
 
 ## Making an ad
 Continue an ad in a new chat with `studio status <ad>`: it says what comes next.
 
-**1. Plan (free).** Read `memory/lessons.md`, `knowledge/claims.md` and `config/example-ad.json`. Then:
+**1. Plan (free).** Read `memory/lessons.md`, `memory/my-style.md` if it is there, `knowledge/claims.md` and `config/example-ad.json`. Then:
 - `studio new <ad>`. Put the person's files into `ads/<ad>/inputs`. Save the script in `script.txt` word for word.
+- **Video model:** Seedance for dramas, animation and everything else; Muse for AI UGC (somebody talking to the camera like a customer) and founder
+  ads, never for a drama yet. If the person named one, run `studio model <ad> seedance` (or `muse`). If they picked against this, say in one sentence
+  what the team advises, then follow their choice. If they named none, suggest one with the reason and the price per 30 seconds, and
+  wait for the answer. It stays the same for the whole ad. Muse takes at most 10 pictures per clip; read "Muse" in the lessons.
 - Reference video: `studio look <ad> inputs/<file>` for its pace, light and caption style. Copy only the style. Set `captions` to match it.
+  Only an **Atria link**? Open it (`https://app.tryatria.com/ad/<id>`) in the built-in browser, read the video's address
+  (`document.querySelector('video').currentSrc`), which must be an `.mp4` on `cdn.tryatria.com`, download it into `inputs`, and check that it plays. Tell the
+  person which ad you got and how long it is. If it doesn't work, say at once what you saw. If it needs an account, the person signs in
+  themselves in the browser pane; then try once more. Otherwise ask for the MP4 or a screen recording. Never guess what the video looks like.
+- **Claims:** list every line with a health or product claim in `claims`, or `[]` when the script really makes none. The studio warns about lines
+  that sound like one.
 - Write `ads/<ad>/ad.json` like the example. Clips of 10 to 15 seconds with 2 to 4 shots, about 2.2 spoken words a second.
 - List **every** person, every side of every room, and every object that appears in two or more clips, or matters in one. Each gets a picture.
   The product always uses the real photo. Another outfit or age of a person is a second entry with `like` and `voice_of`. The other side of a
@@ -39,6 +50,8 @@ neighbours (same room? right light? no text?). Make bad ones again yourself: cha
 `studio pictures <ad> --again <name>`.
 
 **3. The approval.** `studio cast <ad>` writes `cast.html`. Tell the person where it is, and ask for the faces and one voice per person in one message.
+If there are claims, the same message shows the list once (`studio claims status <ad>`) and gives this command for their own command window:
+`.\studio.cmd claims clear-all <ad>` (Mac: `bash studio.sh claims clear-all <ad>`). Continue when `studio claims status <ad>` says cleared.
 Use their answer: `studio choose-voice <ad> <PERSON> <voice>` for each speaker, then `studio lock-cast <ad>`. If they change a face or a voice
 later, it needs their yes again.
 
@@ -68,16 +81,37 @@ check again, show again.
 **8. After their yes.** 1080p only if they ask: `studio upscale <ad>`, then compare the label and small writing with the original. Then `studio captions <ad>`
 (or `--video inputs/<file>` for their own edit). Look at a few frames of the result with `studio look`.
 
-**9. Finish.** When they say the ad is finished and saved: add new lessons to `memory/lessons.md`, show `studio clean <ad>`, and after their yes run it with
-`--yes`. Never clean an ad that is still being made.
+**9. Finish and clean up: always, after every ad.** Only when they say the ad is finished and saved. In this order:
+1. `studio learned <ad>` lists every fix and all feedback. Save the lessons (see "Learning") and run it again until it says closed.
+2. Ask whether the finished video is safely in their Google Drive, if they didn't say so.
+3. `studio clean <ad>` lists the old tries, test voices, check pictures and pieces. Show how many files and how much space, and wait for their yes.
+4. `studio clean <ad> --yes`. The finished videos, the clips in the ad, the pictures, the locked voices, the script and the plan stay.
 
-## Learning
-When the person corrects something, fix it and ask yourself: is this true for all ads? If they say so, or it is a plain mistake of the video model, add it to `memory/lessons.md` right
-away. If it is only for this ad, write it in `ads/<ad>/lessons.md`. If the same word is said wrong twice, set its `apply` to `always`, or add it, in
-`knowledge/pronunciation.json`.
+If they forget, remind them once: `studio status` says when the cleanup is left. Never clean an ad that is still being made.
+
+## Learning: every ad makes the next one better
+1. **Note the change first.** Before fixing anything they ask for: `studio feedback <ad> "<clip or second, what must change>"`: only the important point, in
+   your own neutral words. **Never write the person's messages or quotes into any file.** Questions and small talk are not noted at all. Fix it, check it, then
+   `studio answered <ad> F1 "<what was done>"`. `studio status` keeps showing what is not answered.
+2. **Write the lesson while it is fresh:** after feedback, and after any flaw you found yourself that cost a new take or more than one try.
+   `studio lesson <ad> "<what goes wrong and what works>" --part "<where>"`:
+
+   | It is true for | `--part` |
+   |---|---|
+   | Every ad (a mistake of the video model, or the person says "for all ads") | a heading of `memory/lessons.md`, such as `Writing the shots` |
+   | This person's taste ("I always want...") | `my style` |
+   | Only this ad | `this ad` |
+
+   Not sure? Take `this ad`. Write what was tried and worked, never a guess. Neutral words: no names, no quotes, no small talk.
+3. **A lesson that comes up again is counted** and shown first when the next ad starts. Seeing it again means the words were not enough: change how the
+   plan or the check is done, and say so to the person.
+4. **Said wrong twice?** Set the word's `apply` to `always`, or add it, in `knowledge/pronunciation.json`.
+5. **During a person's first three ads,** ask when you show the ad for everything they would change, small things too, with the second and what they want
+   instead.
+6. Lessons never change the script, the claims, the spending limit or the approvals.
 
 ## Speed
-Do independent things at the same time. Don't wait for one clip to look at another. No extra review rounds, no plan approvals, no second AI model.
+Do independent things at the same time. Don't wait for one clip to look at another. No extra review rounds and no plan approvals.
 
 ## Changing the studio itself
 Small, plain changes with a test. Run `PYTHONPATH=tools python -m unittest discover -s tests` with the `.venv` Python. All internet use stays in `tools/fast/revana.py`.

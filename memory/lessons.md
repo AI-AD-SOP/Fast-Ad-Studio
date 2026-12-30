@@ -59,6 +59,23 @@ people, no quotes from chat, no small talk.
 - Fast moves can have a soft whoosh; quiet moments and dialogue can't.
 - Plain clothes without stripes or logos; sweatpants, not track pants.
 
+## Muse
+Learned on a full Muse ad. It fails on places and props more than on faces or words.
+- Say in every shot where everybody stands, what lies between them and how far apart they are. Otherwise people move between shots.
+- Describe the pattern of a prop in every shot that shows it ("bands, thin lines and fringe", not "striped"). Name what lies on a table from
+  the first shot of the scene on.
+- Somebody leaving: back to the camera from the first frame, gone after about a second, and who is left in the picture.
+- Handing something over: one object in the whole picture, and the giver's hands are empty at the end of the shot.
+- A view out of a window can show the house itself: say what stands behind (fence, trees).
+- A light that goes out: "steady, goes out once, stays out, no flash".
+- Product close-ups: "the whole pouch inside the picture with clear space on both sides".
+- It can add quiet music although the prompt forbids it: listen to the gaps between the words.
+- Badges of real brands appear by themselves on cars, phones and appliances: look at them at full size.
+- Phone light in a dark room makes a face look much older: write the age and "soft, nearly white light".
+- Inside-the-body shots: ask for a clean 3D medical animation with smooth walls, as the one exception to the photoreal style.
+- A small word can be skipped ("in the drugstore"): use `hear` on every sentence. A shot made again can be longer than its place: look at the unused
+  seconds before paying again.
+
 ## Checking
 - Look at every shot of every clip beside the others (`all-shots.jpg`): hair, glasses, clothes, walls, windows, light, things on the table.
 - Look closely (0.1 s) after every cut and in every action: repeated movements, hands, touches, things that vanish.

@@ -5,10 +5,11 @@ import re
 import threading
 from collections import Counter
 
-from . import ROOT, Stop, read, say, write
+from . import ROOT, Stop, claims, read, say, write
 
 ADS = ROOT / "ads"
 PEOPLE, VIEWS, THINGS = "people", "views", "things"
+MODEL_OPEN, CLAIMS_OPEN = "the video model is not agreed yet", "the health claims are not confirmed yet"
 
 
 def sha(path):
@@ -32,7 +33,8 @@ class Ad:
         if not (self.dir / "ad.json").is_file():
             raise Stop(f"There is no ad called {name}. Start it with: studio new {name}")
         self.plan = read(self.dir / "ad.json")
-        self.state = {"voices": {}, "voice_options": {}, "pictures": {}, "cast": None, "clips": {}, "jobs": {}, "uploads": {}}
+        self.state = {"voices": {}, "voice_options": {}, "pictures": {}, "cast": None, "claims": None, "model": None, "clips": {}, "jobs": {}, "uploads": {},
+                      "feedback": [], "lessons": [], "learned": None, "fixed_before": []}
         if (self.dir / "state.json").is_file():
             self.state.update(read(self.dir / "state.json"))
         self.lock = threading.RLock()
@@ -190,7 +192,8 @@ def problems(ad):
             err.append(f"{name}: about is missing (the words every clip uses to describe it)")
         if x.get("file") and not find(ad, x["file"]).is_file():
             err.append(f"{name}: the file {x['file']} does not exist")
-    return err, warn
+    more = claims.problems(ad)
+    return err + more[0], warn + more[1]
 
 
 def find(ad, rel):
@@ -222,6 +225,10 @@ def not_ready(ad):
     if not out and (ad.state["cast"] or {}).get("fingerprint") != cast_fingerprint(ad):
         out.append("the person has not approved these characters and voices yet: show them the cast page, and after their yes "
                    f"run studio lock-cast {ad.name}")
+    if not ad.state["model"]:
+        out.append(f"{MODEL_OPEN}: suggest one, wait for the person's answer, then run studio model {ad.name} seedance (or muse)")
+    if not claims.cleared(ad):
+        out.append(f"{CLAIMS_OPEN}: the person runs this in their own command window: claims clear-all {ad.name}")
     return out
 
 
@@ -288,7 +295,8 @@ def references(ad, c, only_shot=None):
     """(picture files, voice owners) in the order the prompt numbers them."""
     keys = [ad.picture(PEOPLE, w) for w in ad.clip_people(c)] + [ad.picture(VIEWS, v) for v in c.get("views", [])] + \
            [ad.picture(THINGS, t) for t in ad.clip_things(c)]
-    if len(keys) > 30:
-        raise Stop(f"clip {c['id']} uses {len(keys)} pictures; 30 is the most")
+    most = read(ROOT / "config" / "settings.json")["video"][ad.state["model"] or "seedance"]["most_pictures"]
+    if len(keys) > most:
+        raise Stop(f"clip {c['id']} uses {len(keys)} pictures; {most} is the most for this video model")
     part = c if only_shot is None else {**c, "shots": [c["shots"][only_shot - 1]]}
     return [ad.picture_file(k) for k in keys], ad.clip_speakers(part)

@@ -20,16 +20,22 @@ Those two guides are all you need. The other files and folders are for Claude.
 - **Give Claude feedback, especially on your first few videos.** It is the most important part:
   [how to do it](GUIDE_2_MAKE_AN_AD.md#teach-claude-your-style).
 - **EverWell work only.** The [team rules](EDITOR_SOP.md#rules) are short.
+- **Health claims are confirmed first.** Claude lists them and you confirm them with one command.
+- **It gets better with every ad.** Your feedback and every fix become lessons that Claude reads before the next ad.
 - **Keep your key private.** Never put it in the chat, a screenshot or GitHub.
 - **Rules, costs, and how to get a newer version:** [EDITOR_SOP.md](EDITOR_SOP.md)
 
 <details>
 <summary>For whoever maintains the system</summary>
 
+**Editors can't change this project.** Keep it private and don't add editors as collaborators: on a personal GitHub account a collaborator can change
+files. Send them the ZIP instead (green **Code** button, then **Download ZIP**). Each editor works in their own copy, which can't upload anything.
+After an ad, ask Claude to upload the new lessons, then send the team the new ZIP when you want them to have it.
+
 | Where | What |
 |---|---|
 | `CLAUDE.md` | The rules and the steps Claude follows in every chat |
-| `memory/lessons.md` | Lessons from past ads |
+| `memory/lessons.md` | Lessons from past ads. It grows with every ad |
 | `knowledge/` | Product photo, pronunciation, voices, honest-advertising rules |
 | `config/settings.json` | Spending limit per ad, video model, caption font |
 | `config/example-ad.json` | What a plan looks like |

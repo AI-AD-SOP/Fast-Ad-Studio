@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NAME, EMAIL = "Fast Ad Studio", "studio@fast-ad-studio.local"
 FILES = re.compile(r"(README|CLAUDE|EDITOR_SOP|GUIDE_[A-Z0-9_]+)\.md|studio\.(cmd|sh)|requirements\.txt|\.gitignore|\.gitattributes|"
-                   r"tools/[\w/]+\.(py|sh)|tests/\w+\.py|config/[\w-]+\.json|knowledge/[\w/-]+\.(md|json)|memory/[\w-]+\.md|ads/README\.md|"
+                   r"tools/[\w/]+\.(py|sh)|tests/\w+\.py|config/[\w-]+\.json|knowledge/[\w/-]+\.(md|json)|memory/lessons\.md|ads/README\.md|"
                    r"\.claude/settings\.json|\.githooks/(pre-commit|pre-push)|\.github/workflows/[\w-]+\.yml")
 PICTURES = {"knowledge/product/everwell_black_bag_front.webp": "7d56f68e5f7216c93d7312b3eaf2865a0f9078d8166f16715a49ebdcf89584b6"}
 KEYS = re.compile(r"sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{20,}|AKIA[0-9A-Z]{16}|AIza[\w-]{30,}|xox[abprs]-[\w-]{10,}|"

@@ -104,16 +104,18 @@ def edit(ad, cid, start, end, change, things=(), api=None, dry=False):
     shop = Shop(ad, api)
     prompt = (f"Edit this video. Change only this: {change} Everything else stays exactly the same: faces, hair, clothes, bodies, lip "
               "movement, other objects, place, light, colours, framing, camera movement, cuts and timing. No text, no captions.")
-    inp = {"video_url": shop.link(piece), "resolution": shop.cfg["video"]["resolution"], "aspect_ratio": "adaptive"}
+    inp = {"video_url": shop.link(piece), "resolution": shop.video()["resolution"]}
+    if ad.state["model"] == "seedance":
+        inp["aspect_ratio"] = "adaptive"                # Muse doesn't know this value and keeps the clip's shape by itself
     for i, t in enumerate(things, 1):
         prompt += f" Image {i} shows exactly how the {t} must look."
     if things:
         inp["image_urls"] = shop.links([ad.picture_file(ad.picture(THINGS, t)) for t in things])
     r = {"kind": "edit", "what": f"edit of clip {cid} ({start:.1f} to {end:.1f} s)", "file": f"clips/parts/{cid}-v{n}-edit.mp4",
-         "target": {"clip": cid, "version": n, "shot": 0,
+         "target": {"clip": cid, "version": n, "shot": 0, "note": change,
                     "swap": {"base": f.relative_to(ad.dir).as_posix(), "start": start, "end": min(end, total), "how": "picture",
                              "from": round(start - a, 3)}},
-         "body": {"model": shop.cfg["video"]["model"], "task": "video_edit", "input": {"prompt": prompt, **inp}}}
+         "body": {"model": shop.video()["model"], "task": "video_edit", "input": {"prompt": prompt, **inp}}}
     return shop.run([r], lambda j: make.placed(ad, j), dry)
 
 
@@ -123,14 +125,14 @@ def place(ad, job):
     s, part, out = t["swap"], ad.dir / job["file"], f"clips/{t['clip']}-v{t['version']}.mp4"
     if s["how"] == "picture":
         splice(ad.dir / s["base"], part, ad.dir / out, s["start"], s["end"], s["from"], s["from"] + s["end"] - s["start"], sound=False)
-        why = job["what"]
+        why = f"{job['what']}: {t['note']}"
     else:
         stop = None
         if s["lines"]:                                  # end the new shot shortly after its last word
             heard = listen.words(part)
             stop = heard[-1][1] + 0.35 if heard else None
         splice(ad.dir / s["base"], part, ad.dir / out, s["start"], s["end"], 0.0, stop)
-        why = f"shot {t['shot']} made again"
+        why = f"shot {t['shot']} made again" + (f": {t['note']}" if t.get("note") else "")
     make.add_version(ad, t["clip"], t["version"], out, why)
 
 
