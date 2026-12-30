@@ -36,7 +36,7 @@ After an ad, ask Claude to upload the new lessons, then send the team the new ZI
 |---|---|
 | `CLAUDE.md` | The rules and the steps Claude follows in every chat |
 | `memory/lessons.md` | Lessons from past ads. It grows with every ad |
-| `knowledge/` | Product photo, pronunciation, voices, honest-advertising rules |
+| `knowledge/` | Product photo, pronunciation, voices, honest-advertising rules, research on good ads |
 | `config/settings.json` | Spending limit per ad, video model, caption font |
 | `config/example-ad.json` | What a plan looks like |
 | `tools/fast/` | The software. `tools/fast/revana.py` is the only file that uses the internet |

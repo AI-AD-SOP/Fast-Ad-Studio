@@ -110,6 +110,9 @@ Need 1080p? Ask **before** the captions: *"Upscale the ad to 1080p, then add the
 
 Do this after **every** ad. Otherwise your computer fills up, and the next ad misses the new lessons.
 
+## Want to do it differently?
+These steps are the normal way, not a strict rule. Tell Claude what you want to change, for this ad or for all your ads.
+
 ## If something goes wrong
 | Problem | Send this |
 |---|---|
@@ -121,7 +124,7 @@ Do this after **every** ad. Otherwise your computer fills up, and the next ad mi
 | Claude can't open the Atria link | Sign in to Atria in Claude's browser pane if it asks, or attach the MP4 or a screen recording. |
 | It seems stuck | *"Check the status and resume. Don't start anything twice."* |
 | The same mistake keeps coming back | *"Stop. Explain why this keeps failing and give me two different ways to fix it."* |
-| Claude says you hit your usage limit | Wait until the time it shows, then: *"Continue the [ad name] ad."* |
+| Claude says you hit your usage limit | Wait until the time it shows, then: *"Continue the [ad name] ad."* If it keeps happening on EverWell work, tell the team lead. |
 | You want to know the cost | *"How much has this ad cost so far?"* |
 
 ## Three rules

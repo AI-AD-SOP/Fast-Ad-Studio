@@ -23,7 +23,8 @@ Commands: Windows `.\studio.cmd <command>`, Mac `bash studio.sh <command>`; belo
 ## Making an ad
 Continue an ad in a new chat with `studio status <ad>`: it says what comes next.
 
-**1. Plan (free).** Read `memory/lessons.md`, `memory/my-style.md` if it is there, `knowledge/claims.md` and `config/example-ad.json`. Then:
+**1. Plan (free).** Read `memory/lessons.md`, `memory/my-style.md` if it is there, `knowledge/claims.md`,
+`knowledge/ad-craft.md` (how good ads are shown) and `config/example-ad.json`. Then:
 - `studio new <ad>`. Put the person's files into `ads/<ad>/inputs`. Save the script in `script.txt` word for word.
 - **Video model:** Seedance for dramas, animation and everything else; Muse for AI UGC (somebody talking to the camera like a customer) and founder
   ads, never for a drama yet. If the person named one, run `studio model <ad> seedance` (or `muse`). If they picked against this, say in one sentence
@@ -109,6 +110,11 @@ If they forget, remind them once: `studio status` says when the cleanup is left.
 5. **During a person's first three ads,** ask when you show the ad for everything they would change, small things too, with the second and what they want
    instead.
 6. Lessons never change the script, the claims, the spending limit or the approvals.
+
+## Every clip matches the others, although all are made at once
+No clip sees another one, so the plan has to hold them together: the same pictures and voices in every clip, and in `setup` where everybody and everything
+is at the start of the clip. Read the end of each clip against the start of the next before paying: same side, clothes, light, things in hand. The next clip opens on a
+clearly different angle or size. No start or end frames: the clips are built from the pictures of people, places and things instead, which hold the faces.
 
 ## Speed
 Do independent things at the same time. Don't wait for one clip to look at another. No extra review rounds and no plan approvals.
