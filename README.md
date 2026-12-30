@@ -46,6 +46,9 @@ After an ad, ask Claude to upload the new lessons, then send the team the new ZI
 | `tests/` | `python -m unittest discover -s tests` (no internet, no credits) |
 | `ads/`, `models/`, `.env`, `private-words.txt` | Private to each computer; never uploaded |
 
+**Upload only through Claude, never by dragging files onto the GitHub website:** that skips the privacy check on your computer, and GitHub's own check
+only runs after the file is already there. The ZIP for editors always comes from the green **Code** button, never from somebody's own folder.
+
 **Before you upload a change:** run `tools/setup.py` once in your copy. It turns on the privacy check, which runs by itself before every
 save and every upload, and it saves under the neutral name "Fast Ad Studio". Put names that must never appear online in `private-words.txt`, one per
 line; that file stays on your computer. GitHub runs the check again after each upload.

@@ -4,7 +4,9 @@ To make ads you only need the guides: set up your computer once ([Windows](GUIDE
 [Mac](GUIDE_1_SET_UP_MAC.md)), then [make an ad](GUIDE_2_MAKE_AN_AD.md). This page is for looking things up.
 
 ## Rules
-1. **Keys stay private.** Never put one in the chat, a screenshot or GitHub.
+1. **Keys stay private.** Everybody uses their own key and types it in themselves. Never put one in the chat, a screenshot or GitHub, and never send
+   your project folder to anyone: your key is inside it. Somebody needs the project? The team lead has the clean ZIP. Did a key get out? Delete it on
+   revana.si at once and make a new one.
 2. **Finish the script first.** If a line must change later, get a new final script.
 3. **Health claims:** use only the approved script. Never ask for visuals that promise a medical result. The claims in approved EverWell
    scripts are already cleared with the brand: Claude gives you one command to confirm them. Is one new, or does it look wrong? Ask the

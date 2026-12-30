@@ -43,7 +43,6 @@ Copy this, paste it into the chat, and send it:
 - Click **Allow** when it asks.
 - If your computer asks for permission to install something, say yes.
 - The downloads are several GB, so this can take a while. Keep the computer on and awake.
-
 - If Claude asks you to restart the app, do it, open the same folder again, and allow the project's tool server (the video viewer).
 
 **You should see:** a message from Claude that lists what is ready and what you still have to do. Skills and plugins are included: you don't install any.
@@ -62,7 +61,8 @@ Copy this, paste it into the chat, and send it:
 
 **You should see:** "The key was saved on this computer only." If it says the two didn't match, start again at number 3.
 
-**Never paste your key into the Claude chat.** From now on, making videos uses your Revana credits.
+**Never paste your key into the Claude chat,** and never send your project folder to anyone: your key is inside it. From now on, making videos uses
+your Revana credits.
 
 ## Step 6. Check that it works
 Start a **new chat** in the same folder and send this:
